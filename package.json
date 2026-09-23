@@ -1,0 +1,12 @@
+{
+  "name": "ekaye-gabarits-vitrail",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Préparation des gabarits de vitrail EKAYE : DXF Fusion 360 -> gabarits numérotés, imbriqués, exportés pour Silhouette Cameo",
+  "scripts": {
+    "build": "python build.py",
+    "test:unit": "node tests/unit_lecture.js && node tests/unit_imbrication.js",
+    "test:e2e": "node tests/e2e.js && node tests/fill.js && node tests/qty.js && node tests/dims.js && node tests/print.js && node tests/standalone.js"
+  },
+  "devDependencies": { "playwright": "^1.56.0" }
+}

@@ -1,0 +1,1973 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>EKAYE Gabarits Vitrail</title>
+<meta name="description" content="Prépare les gabarits de vitrail : lecture du DXF Fusion 360, numérotation, verre et veinage, imbrication sur feuilles de 60 cm, export DXF stylo/découpe.">
+<link rel="icon" href="https://frederic-aranaz.github.io/icone.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root{
+  /* Palette du Portail EKAYE : neutres chauds, ambre #c9882a pour l'action.
+     La sélection passe en violet : l'ambre étant devenu la couleur des boutons,
+     la garder pour la sélection aurait confondu les deux. */
+  --bg:#F3F0EA; --panel:#FFFFFF; --panel-2:#F8F6F1; --ink:#1E1A14; --muted:#6B6254; --line:#DDD5C8;
+  --accent:#B8781F; --accent-soft:#F4E6CC; --accent-ink:#1A1208;
+  --cut:#CC3B26; --pen:#2B57D0; --sel:#8E3FC4; --lead:#3E372D;
+  --board:#E8E3DA; --paper:#FFFFFF; --paper-edge:#B9AF9F;
+  --ok:#2E7D4F; --warn:#B26A00; --err:#B3261E;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --cond:"IBM Plex Sans Condensed","IBM Plex Sans","Arial Narrow",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141210; --panel:#1E1B17; --panel-2:#252118; --ink:#EEECE8; --muted:#A99470; --line:#3A3226;
+    --accent:#C9882A; --accent-soft:#3A2A12; --accent-ink:#1A1208;
+    --cut:#FF6A52; --pen:#7FA0FF; --sel:#C58BFF; --lead:#B8AB96;
+    --board:#0F0D0B; --paper:#252118; --paper-edge:#4A3F30;
+    --ok:#5BC08A; --warn:#E3A33D; --err:#FF8A80;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141210; --panel:#1E1B17; --panel-2:#252118; --ink:#EEECE8; --muted:#A99470; --line:#3A3226;
+  --accent:#C9882A; --accent-soft:#3A2A12; --accent-ink:#1A1208;
+  --cut:#FF6A52; --pen:#7FA0FF; --sel:#C58BFF; --lead:#B8AB96;
+  --board:#0F0D0B; --paper:#252118; --paper-edge:#4A3F30;
+  --ok:#5BC08A; --warn:#E3A33D; --err:#FF8A80;
+}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font:14px/1.45 var(--sans);-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+button,input,select{font:inherit;color:inherit}
+.app{display:grid;grid-template-rows:auto 1fr;grid-template-columns:minmax(0,1fr);height:100%;padding-inline:16px;padding-block:12px;gap:12px}
+header.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto;min-width:0;flex:1 1 280px}
+.brand > div{min-width:0}
+.brand svg{flex:none}
+.brand h1{font:600 20px/1.1 var(--cond);letter-spacing:.01em;margin:0}
+.brand p{margin:0;color:var(--muted);font-size:12.5px}
+/* Retour au portail : même emblème, même badge que le bandeau du Portail EKAYE. */
+.portail{display:inline-flex;align-items:center;gap:4px;color:var(--muted);text-decoration:none;border-radius:9px;padding:2px 2px 2px 0}
+.portail:hover{color:var(--ink)}
+.portail:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.portail .marque{width:38px;height:38px;border-radius:8px;display:flex;align-items:center;justify-content:center;background:#141210;border:1px solid rgba(201,136,42,.45)}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--panel);border-radius:6px;padding:7px 12px;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:var(--muted)}
+.btn:focus-visible,select:focus-visible,input:focus-visible,.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn.small{padding:4px 9px;font-size:12.5px}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.filechip{font:12.5px var(--mono);color:var(--muted);max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+main.work{display:grid;grid-template-columns:minmax(0,1fr) 410px;gap:12px;min-height:0}
+.stage{display:grid;grid-template-rows:auto 1fr auto;background:var(--panel);border:1px solid var(--line);border-radius:10px;min-height:0;overflow:hidden}
+.toolbar{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.tabs{display:inline-flex;background:var(--panel-2);border:1px solid var(--line);border-radius:7px;padding:2px}
+.tab{border:0;background:transparent;padding:5px 12px;border-radius:5px;cursor:pointer;color:var(--muted);font-weight:500}
+.tab[aria-selected="true"]{background:var(--panel);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.legend{display:flex;gap:12px;margin-left:auto;font-size:12px;color:var(--muted);align-items:center;flex-wrap:wrap}
+.legend i{display:inline-block;width:18px;height:0;border-top:2px solid;vertical-align:middle;margin-right:5px}
+.zoom{display:inline-flex;gap:4px}
+.viewport{position:relative;background:var(--board);min-height:0;overflow:hidden;touch-action:none;cursor:grab}
+.viewport.dragging{cursor:grabbing}
+.viewport svg{width:100%;height:100%;display:block}
+.banner{position:absolute;left:12px;top:12px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:12.5px;max-width:min(420px,calc(100% - 24px));box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.banner b{font-weight:600}
+.status{display:flex;gap:16px;padding:7px 12px;border-top:1px solid var(--line);font:12px var(--mono);color:var(--muted);flex-wrap:wrap}
+.status b{color:var(--ink);font-weight:500}
+aside.side{overflow:auto;display:flex;flex-direction:column;gap:10px;min-height:0;padding-bottom:20px}
+section.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+section.card h2{font:600 13px/1.2 var(--cond);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 10px;display:flex;align-items:center;gap:8px}
+section.card h2 .count{font:500 11.5px var(--mono);letter-spacing:0;text-transform:none;background:var(--panel-2);border:1px solid var(--line);border-radius:10px;padding:0 7px;color:var(--ink)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 10px}
+.field{display:flex;flex-direction:column;gap:3px;min-width:0}
+.field label,.lbl{font-size:12px;color:var(--muted)}
+.field input,.field select,select.inline,input.inline{border:1px solid var(--line);background:var(--panel-2);border-radius:6px;padding:6px 8px;min-width:0;width:100%}
+.check{display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer}
+.check input{accent-color:var(--accent);width:16px;height:16px}
+.stack{display:flex;flex-direction:column;gap:8px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.note{font-size:12.5px;color:var(--muted);margin:0}
+.dims{font:500 13px var(--mono);font-variant-numeric:tabular-nums}
+.msg{font-size:12.5px;border-radius:6px;padding:6px 9px;border:1px solid var(--line);background:var(--panel-2)}
+.msg.warn{border-color:color-mix(in srgb,var(--warn) 45%,var(--line));color:var(--warn)}
+.msg.err{border-color:color-mix(in srgb,var(--err) 45%,var(--line));color:var(--err)}
+.msg.ok{border-color:color-mix(in srgb,var(--ok) 45%,var(--line));color:var(--ok)}
+.glasses{display:flex;flex-direction:column;gap:6px}
+.glass{display:grid;grid-template-columns:28px 52px minmax(0,1fr) 116px 24px;gap:6px;align-items:center}
+.glass input[type=color]{width:28px;height:30px;padding:0;border:1px solid var(--line);border-radius:6px;background:none;cursor:pointer}
+.glass input[type=text],.glass select{border:1px solid var(--line);background:var(--panel-2);border-radius:6px;padding:5px 7px;min-width:0;width:100%}
+.glass .code{font-family:var(--mono);font-weight:500}
+.iconbtn{border:0;background:transparent;color:var(--muted);cursor:pointer;border-radius:5px;height:28px}
+.iconbtn:hover{color:var(--err);background:var(--panel-2)}
+table.t{width:100%;border-collapse:collapse;font-size:12.5px}
+table.t th{font:500 11.5px var(--sans);color:var(--muted);text-align:left;padding:4px 6px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--panel)}
+table.t td{padding:3px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+table.t td.num,table.t th.num{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums}
+table.t tr.sel td{background:color-mix(in srgb,var(--sel) 16%,transparent)}
+table.t tr{cursor:pointer}
+table.t select{border:1px solid transparent;background:transparent;padding:2px 2px;border-radius:4px;max-width:100%}
+table.t select:hover{border-color:var(--line)}
+table.t input.qty{width:52px;border:1px solid var(--line);background:var(--panel-2);border-radius:4px;padding:2px 4px;text-align:right;font:inherit}
+.pn{font:500 12.5px var(--mono)}
+.sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px;border:1px solid rgba(0,0,0,.2)}
+.tablewrap{max-height:340px;overflow:auto;border:1px solid var(--line);border-radius:6px}
+.pill{font:500 11px var(--mono);padding:1px 6px;border-radius:9px;border:1px solid}
+.pill.warn{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 50%,transparent)}
+.summary td{font-size:12.5px}
+.progress{height:4px;background:var(--panel-2);border-radius:2px;overflow:hidden}
+.progress > div{height:100%;background:var(--accent);width:0;transition:width .15s}
+.exports{display:grid;grid-template-columns:1fr;gap:8px}
+.exports .btn{justify-content:flex-start;white-space:normal;flex-wrap:wrap;text-align:left}
+.exports .btn small{color:var(--muted);font-weight:400;margin-left:auto;font-size:11.5px}
+.exports .btn.primary small{color:inherit;opacity:.85}
+kbd{font:11px var(--mono);border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 4px;background:var(--panel-2)}
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:8px;font-size:13px;z-index:20;box-shadow:0 6px 24px rgba(0,0,0,.25)}
+@media (max-width: 960px){
+  .app{height:auto;min-height:100%}
+  main.work{grid-template-columns:minmax(0,1fr)}
+  .filechip{order:9;flex:1 1 100%;max-width:100%}
+  .stage{height:68vh}
+  aside.side{overflow:visible}
+  .glass{grid-template-columns:28px 58px minmax(0,1fr) 26px}
+  .glass select{grid-column:2 / 5}
+  .legend{margin-left:0;width:100%}
+  .brand p{font-size:12px}
+}
+@media (prefers-reduced-motion: reduce){ .progress > div{transition:none} }
+</style>
+
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <a class="portail" href="https://frederic-aranaz.github.io/" title="Retour au Portail EKAYE" aria-label="Retour au Portail EKAYE">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+        <span class="marque" aria-hidden="true"><svg viewBox="0 0 57 186" width="9" height="28"><path fill="#c9882a" d="M0.0 0.0 L13.0 0.0 L13.0 36.0 L0.0 36.0 Z M22.0 0.0 L35.0 0.0 L35.0 36.0 L22.0 36.0 Z M44.0 0.0 L57.0 0.0 L57.0 36.0 L44.0 36.0 Z M0.0 150.0 L13.0 150.0 L13.0 186.0 L0.0 186.0 Z M22.0 150.0 L35.0 150.0 L35.0 186.0 L22.0 186.0 Z M44.0 150.0 L57.0 150.0 L57.0 186.0 L44.0 186.0 Z M14.22 47.0 L57.0 47.0 L57.0 80.77 Z M0.0 48.96 L16.75 61.94 L0.0 81.57 Z M24.0 69.09 L2.14 94.73 L24.0 120.62 Z M33.0 74.89 L56.43 93.38 L33.0 120.46 Z M0.0 108.01 L26.35 139.0 L0.0 139.0 Z M57.0 108.28 L57.0 139.0 L30.75 139.0 Z"/></svg></span>
+      </a>
+      <div><h1>EKAYE Gabarits Vitrail</h1><p>DXF Fusion 360 → gabarits numérotés, imbriqués, prêts pour la Cameo</p></div>
+    </div>
+    <span class="filechip" id="fileChip">exemple.dxf</span>
+    <label class="btn primary" for="dxfInput">Ouvrir un DXF…</label>
+    <input type="file" id="dxfInput" accept=".dxf,.DXF">
+    <button class="btn" id="saveProject" type="button">Enregistrer le projet</button>
+    <label class="btn" for="projInput">Charger un projet</label>
+    <input type="file" id="projInput" accept=".json,application/json">
+  </header>
+
+  <main class="work">
+    <div class="stage">
+      <div class="toolbar">
+        <div class="tabs" role="tablist">
+          <button class="tab" role="tab" id="tabPanel" aria-selected="true" type="button">Panneau</button>
+          <button class="tab" role="tab" id="tabSheets" aria-selected="false" type="button">Feuilles</button>
+        </div>
+        <div class="zoom">
+          <button class="btn small" id="zoomOut" type="button" aria-label="Dézoomer">−</button>
+          <button class="btn small" id="zoomIn" type="button" aria-label="Zoomer">+</button>
+          <button class="btn small" id="zoomFit" type="button">Ajuster</button>
+        </div>
+        <div class="zoom">
+          <button class="btn small primary" id="printBtn" type="button" title="Crée un PDF de la vue affichée, prêt à imprimer">Imprimer…</button>
+          <select class="inline" id="printFmt" aria-label="Format du papier" style="width:auto;padding:3px 6px"><option value="A4">A4</option><option value="A3">A3</option></select>
+        </div>
+        <div class="legend"><span><i style="border-color:var(--cut)"></i>découpe (lame)</span><span><i style="border-color:var(--pen)"></i>stylo</span><span><i style="border-color:var(--sel);border-top-width:3px"></i>sélection</span></div>
+      </div>
+      <div class="viewport" id="viewport">
+        <svg id="svg" xmlns="http://www.w3.org/2000/svg"></svg>
+        <div class="banner" id="banner" hidden></div>
+      </div>
+      <div class="status" id="status"></div>
+    </div>
+
+    <aside class="side">
+      <section class="card" id="cardFile">
+        <h2>Fichier</h2>
+        <div class="stack">
+          <div class="grid2">
+            <div class="field"><label for="units">Unités du DXF</label>
+              <select id="units"><option value="auto">Automatique</option><option value="1">millimètres</option><option value="10">centimètres</option><option value="25.4">pouces</option></select></div>
+            <div class="field"><span class="lbl">Dimensions du panneau</span><span class="dims" id="dims">—</span></div>
+          </div>
+          <label class="check"><input type="checkbox" id="ignoreFrame" checked> Ignorer le contour extérieur s'il entoure tout le dessin</label>
+          <div id="fileMsgs" class="stack"></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Numérotation</h2>
+        <div class="grid2">
+          <div class="field"><label for="zones">Zones (haut → bas)</label>
+            <select id="zones"><option value="1">1 · numéros seuls</option><option value="2">2 · A, B</option><option value="3">3 · A, B, C</option><option value="4">4 · A → D</option><option value="5">5 · A → E</option><option value="6">6 · A → F</option></select></div>
+          <div class="field"><label for="prefix">Préfixe (1 zone)</label><input id="prefix" type="text" maxlength="4" placeholder="ex. P"></div>
+          <div class="field"><label for="textH">Hauteur du texte (mm)</label><input id="textH" type="number" min="3" max="30" step="0.5" value="8"></div>
+          <div class="field"><label for="minH">Hauteur mini (mm)</label><input id="minH" type="number" min="2" max="10" step="0.5" value="3"></div>
+        </div>
+        <div class="stack" style="margin-top:10px">
+          <label class="check"><input type="checkbox" id="showGlass" checked> Écrire le code du verre sous le numéro</label>
+          <label class="check"><input type="checkbox" id="showGrain" checked> Tracer la flèche de veinage</label>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Verres <span class="count" id="glassCount">0</span></h2>
+        <div class="glasses" id="glassList"></div>
+        <div class="row" style="margin-top:8px">
+          <button class="btn small" id="addGlass" type="button">+ Ajouter un verre</button>
+          <span class="note" style="margin-left:auto">Chute prévue</span>
+          <input class="inline" id="waste" type="number" min="0" max="200" step="5" value="25" style="width:64px"> <span class="note">%</span>
+        </div>
+        <div class="tablewrap" style="margin-top:10px;max-height:none">
+          <table class="t summary"><thead><tr><th>Verre</th><th class="num">Pièces</th><th class="num">Surface</th><th class="num">+ chute</th></tr></thead><tbody id="glassSummary"></tbody></table>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Sélection <span class="count" id="selCount">0</span></h2>
+        <p class="note" style="margin-bottom:8px">Cliquez une pièce ; <kbd>Maj</kbd> + clic pour en ajouter. <kbd>Échap</kbd> vide la sélection.</p>
+        <div class="grid2">
+          <div class="field"><label for="selGlass">Verre</label><select id="selGlass"></select></div>
+          <div class="field"><label for="selGrain">Veinage</label><select id="selGrain"></select></div>
+          <div class="field"><label for="selQty">Exemplaires</label><input id="selQty" type="number" min="0" max="999" step="1" placeholder="inchangé"></div>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <button class="btn small primary" id="applySel" type="button">Appliquer à la sélection</button>
+          <button class="btn small" id="selAll" type="button">Tout</button>
+          <button class="btn small" id="selNone" type="button">Aucune</button>
+          <select class="inline" id="selByGlass" style="width:auto;flex:1;min-width:120px"></select>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Pièces <span class="count" id="pieceCount">0</span></h2>
+        <div class="tablewrap">
+          <table class="t"><thead><tr><th>N°</th><th>Verre</th><th>Veinage</th><th class="num">Qté</th><th class="num">cm²</th><th></th></tr></thead><tbody id="pieceRows"></tbody></table>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Feuilles &amp; imbrication</h2>
+        <div class="field" style="margin-bottom:8px"><label for="mode">Mode</label>
+          <select id="mode"><option value="nest">Nombre choisi (colonne Qté des pièces)</option><option value="fill">Remplir une feuille au maximum (copies)</option></select></div>
+        <p class="msg" id="qtyHint">Chaque pièce est découpée autant de fois que sa <b>Qté</b> (1 par défaut) — à régler dans le tableau Pièces, ou pour toute une sélection. Les feuilles nécessaires sont ajoutées automatiquement.</p>
+        <p class="msg" id="fillHint" hidden>Copie la <b>sélection</b> — ou toutes les pièces si rien n'est sélectionné — autant de fois que la feuille le permet. Le nombre de copies est calculé automatiquement.</p>
+        <div class="grid2">
+          <div class="field"><label for="sheetW">Largeur de feuille (mm)</label><input id="sheetW" type="number" min="100" max="2000" step="10" value="600"></div>
+          <div class="field"><label for="sheetL">Longueur maxi (mm)</label><input id="sheetL" type="number" min="100" max="5000" step="10" value="1420"></div>
+          <div class="field"><label for="margin">Marge au bord (mm)</label><input id="margin" type="number" min="0" max="50" step="1" value="10"></div>
+          <div class="field"><label for="spacing">Espace entre pièces (mm)</label><input id="spacing" type="number" min="0" max="30" step="0.5" value="3"></div>
+          <div class="field"><label for="res">Précision</label><select id="res"><option value="2">Rapide (2 mm)</option><option value="1">Serrée (1 mm)</option></select></div>
+          <div class="field"><label for="rots">Rotations</label><select id="rots"><option value="4">4 (90°)</option><option value="8">8 (45°)</option><option value="1">Aucune</option></select></div>
+        </div>
+        <p class="note" style="margin-top:8px">Cameo Pro MK-II : 600 mm utiles de large, 1 420 mm maxi sans tapis. Les flèches tournent avec les pièces : le veinage reste juste.</p>
+        <div class="stack" style="margin-top:10px">
+          <button class="btn primary" id="runNest" type="button">Imbriquer les pièces</button>
+          <div class="progress" id="nestProg" hidden><div></div></div>
+          <div id="nestMsgs" class="stack"></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Exports</h2>
+        <div class="exports">
+          <button class="btn primary" id="expZip" type="button">Tout exporter (.zip) <small>DXF par feuille, SVG, carton, liste</small></button>
+          <button class="btn" id="expCsv" type="button">Liste des pièces (.csv) <small>pour Excel / commande de verre</small></button>
+          <button class="btn" id="expPdf" type="button">Carton 1:1 (.pdf) <small>pour la reprographie</small></button>
+        </div>
+        <p class="note" style="margin-top:8px">Dans Silhouette Studio : ouvrez le DXF de la feuille, puis dans <b>Envoyer</b> réglez l'action par couleur de ligne — <span style="color:var(--cut)">rouge = Couper</span>, <span style="color:var(--pen)">bleu = Esquisse (stylo)</span>. Si les couleurs ne sont pas reprises, utilisez les fichiers du dossier <span class="pn">calques-separes</span>.</p>
+      </section>
+    </aside>
+  </main>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script id="coreScript">/* Gabarits Vitrail — moteur géométrique (sans dépendance)
+   DXF -> contours fermés -> pièces -> numérotation -> annotations -> imbrication -> exports */
+(function (root) {
+'use strict';
+const VC = {};
+
+/* ---------------- DXF parsing ---------------- */
+VC.parseDXF = function (text) {
+  const lines = text.split(/\r?\n/);
+  const pairs = [];
+  for (let i = 0; i + 1 < lines.length; i += 2) {
+    const c = parseInt(lines[i].trim(), 10);
+    if (isNaN(c)) { i -= 1; continue; }
+    pairs.push([c, lines[i + 1].trim()]);
+  }
+  let insunits = 0;
+  // header
+  for (let i = 0; i < pairs.length - 1; i++) {
+    if (pairs[i][0] === 9 && pairs[i][1] === '$INSUNITS') { insunits = parseInt(pairs[i + 1][1], 10) || 0; break; }
+  }
+  // blocks (for INSERT expansion) + entities
+  const blocks = {};
+  const entities = [];
+  let section = null, i = 0, curBlock = null;
+  while (i < pairs.length) {
+    const [c, v] = pairs[i];
+    if (c === 0 && v === 'SECTION') { section = pairs[i + 1] && pairs[i + 1][1]; i += 2; continue; }
+    if (c === 0 && v === 'ENDSEC') { section = null; i++; continue; }
+    if (c === 0 && (section === 'ENTITIES' || section === 'BLOCKS')) {
+      if (v === 'BLOCK') {
+        const b = { name: '', bx: 0, by: 0, ents: [] }; i++;
+        while (i < pairs.length && pairs[i][0] !== 0) {
+          if (pairs[i][0] === 2) b.name = pairs[i][1];
+          if (pairs[i][0] === 10) b.bx = +pairs[i][1];
+          if (pairs[i][0] === 20) b.by = +pairs[i][1];
+          i++;
+        }
+        curBlock = b; blocks[b.name] = b; continue;
+      }
+      if (v === 'ENDBLK') { curBlock = null; i++; while (i < pairs.length && pairs[i][0] !== 0) i++; continue; }
+      const ent = { type: v, g: [] }; i++;
+      while (i < pairs.length && pairs[i][0] !== 0) { ent.g.push(pairs[i]); i++; }
+      if (v === 'POLYLINE') {
+        ent.vertices = [];
+        while (i < pairs.length && pairs[i][1] === 'VERTEX') {
+          const vx = { g: [] }; i++;
+          while (i < pairs.length && pairs[i][0] !== 0) { vx.g.push(pairs[i]); i++; }
+          ent.vertices.push(vx);
+        }
+        if (i < pairs.length && pairs[i][1] === 'SEQEND') { i++; while (i < pairs.length && pairs[i][0] !== 0) i++; }
+      }
+      if (section === 'BLOCKS' && curBlock) curBlock.ents.push(ent);
+      else if (section === 'ENTITIES') entities.push(ent);
+      continue;
+    }
+    i++;
+  }
+  return { insunits, entities, blocks };
+};
+
+function gv(ent, code, def) { for (const p of ent.g) if (p[0] === code) return +p[1]; return def; }
+function gall(ent, code) { const r = []; for (const p of ent.g) if (p[0] === code) r.push(+p[1]); return r; }
+function gstr(ent, code, def) { for (const p of ent.g) if (p[0] === code) return p[1]; return def; }
+
+const TOL = 0.02; // chord tolerance in drawing units (converted later) — refined per unit
+function arcPts(cx, cy, r, a0, a1, tol) {
+  // a0->a1 CCW, radians
+  while (a1 <= a0) a1 += Math.PI * 2;
+  const sweep = a1 - a0;
+  const maxStep = r > tol ? 2 * Math.acos(Math.max(-1, 1 - tol / r)) : sweep;
+  const n = Math.max(2, Math.ceil(sweep / Math.max(maxStep, 1e-3)));
+  const pts = [];
+  for (let k = 0; k <= n; k++) { const a = a0 + sweep * k / n; pts.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]); }
+  return pts;
+}
+function bulgePts(p0, p1, b, tol) {
+  if (Math.abs(b) < 1e-9) return [p0, p1];
+  const dx = p1[0] - p0[0], dy = p1[1] - p0[1], d = Math.hypot(dx, dy);
+  if (d < 1e-12) return [p0];
+  const theta = 4 * Math.atan(b); // included angle (signed)
+  const r = d / (2 * Math.sin(Math.abs(theta) / 2));
+  const mx = (p0[0] + p1[0]) / 2, my = (p0[1] + p1[1]) / 2;
+  const h = r * Math.cos(Math.abs(theta) / 2);
+  // center is to the left of chord for positive bulge (CCW)
+  const nx = -dy / d, ny = dx / d;
+  const s = (b > 0 ? 1 : -1) * (Math.abs(theta) > Math.PI ? -1 : 1);
+  const cx = mx + nx * h * s, cy = my + ny * h * s;
+  const a0 = Math.atan2(p0[1] - cy, p0[0] - cx);
+  const maxStep = r > tol ? 2 * Math.acos(1 - tol / r) : Math.abs(theta);
+  const n = Math.max(1, Math.ceil(Math.abs(theta) / Math.max(maxStep, 1e-3)));
+  const pts = [];
+  for (let k = 0; k <= n; k++) { const a = a0 + theta * k / n; pts.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]); }
+  pts[0] = p0; pts[pts.length - 1] = p1;
+  return pts;
+}
+function deBoor(k, x, t, c, w, p) {
+  // returns point at parameter x for spline degree p (rational aware)
+  const d = [];
+  for (let j = 0; j <= p; j++) {
+    const ci = c[j + k - p], wi = w ? w[j + k - p] : 1;
+    d.push([ci[0] * wi, ci[1] * wi, wi]);
+  }
+  for (let r = 1; r <= p; r++) {
+    for (let j = p; j >= r; j--) {
+      const den = t[j + 1 + k - r] - t[j + k - p];
+      const a = den === 0 ? 0 : (x - t[j + k - p]) / den;
+      d[j] = [(1 - a) * d[j - 1][0] + a * d[j][0], (1 - a) * d[j - 1][1] + a * d[j][1], (1 - a) * d[j - 1][2] + a * d[j][2]];
+    }
+  }
+  return [d[p][0] / d[p][2], d[p][1] / d[p][2]];
+}
+function splinePts(ent, tol) {
+  const deg = gv(ent, 71, 3);
+  const flags = gv(ent, 70, 0);
+  const knots = gall(ent, 40);
+  const weights = gall(ent, 41);
+  const xs = gall(ent, 10), ys = gall(ent, 20);
+  const ctrl = xs.map((x, i) => [x, ys[i]]);
+  const fx = gall(ent, 11), fy = gall(ent, 21);
+  if (ctrl.length < 2 || knots.length < ctrl.length + deg + 1) {
+    // fall back to fit points polyline
+    const fit = fx.map((x, i) => [x, fy[i]]);
+    return { pts: fit, closed: !!(flags & 1) };
+  }
+  const w = weights.length === ctrl.length ? weights : null;
+  const t0 = knots[deg], t1 = knots[knots.length - deg - 1];
+  let len = 0; for (let i = 1; i < ctrl.length; i++) len += Math.hypot(ctrl[i][0] - ctrl[i - 1][0], ctrl[i][1] - ctrl[i - 1][1]);
+  const n = Math.min(4000, Math.max(ctrl.length * 12, Math.ceil(len / Math.max(tol * 10, 1e-6))));
+  const pts = [];
+  let k = deg;
+  for (let s = 0; s <= n; s++) {
+    const x = t0 + (t1 - t0) * s / n;
+    while (k < knots.length - deg - 2 && x >= knots[k + 1]) k++;
+    pts.push(deBoor(k, x, knots, ctrl, w, deg));
+  }
+  return { pts, closed: !!(flags & 1) };
+}
+function ellipsePts(ent, tol) {
+  const cx = gv(ent, 10, 0), cy = gv(ent, 20, 0);
+  const mx = gv(ent, 11, 1), my = gv(ent, 21, 0);
+  const ratio = gv(ent, 40, 1);
+  let s0 = gv(ent, 41, 0), s1 = gv(ent, 42, Math.PI * 2);
+  const a = Math.hypot(mx, my), rot = Math.atan2(my, mx), b = a * ratio;
+  while (s1 <= s0) s1 += Math.PI * 2;
+  const n = Math.max(16, Math.ceil((s1 - s0) / (2 * Math.acos(Math.max(-1, 1 - tol / Math.max(a, 1e-9))))));
+  const pts = [];
+  for (let k = 0; k <= n; k++) {
+    const t = s0 + (s1 - s0) * k / n;
+    const x = a * Math.cos(t), y = b * Math.sin(t);
+    pts.push([cx + x * Math.cos(rot) - y * Math.sin(rot), cy + x * Math.sin(rot) + y * Math.cos(rot)]);
+  }
+  const closed = Math.abs((s1 - s0) - Math.PI * 2) < 1e-6;
+  return { pts, closed };
+}
+
+/* Convert entities to polylines (in drawing units). tol in drawing units */
+VC.entitiesToPaths = function (dxf, tol) {
+  const out = [], skipped = {};
+  function ocsFix(pts, ent) { const ez = gv(ent, 230, 1); return ez < 0 ? pts.map(p => [-p[0], p[1]]) : pts; }
+  function handle(ent, xf, depth) {
+    let r = null;
+    const t = ent.type;
+    if (t === 'LINE') r = { pts: [[gv(ent, 10, 0), gv(ent, 20, 0)], [gv(ent, 11, 0), gv(ent, 21, 0)]], closed: false };
+    else if (t === 'ARC') {
+      const cx = gv(ent, 10, 0), cy = gv(ent, 20, 0), rr = gv(ent, 40, 0);
+      r = { pts: ocsFix(arcPts(cx, cy, rr, gv(ent, 50, 0) * Math.PI / 180, gv(ent, 51, 360) * Math.PI / 180, tol), ent), closed: false };
+    } else if (t === 'CIRCLE') {
+      const cx = gv(ent, 10, 0), cy = gv(ent, 20, 0), rr = gv(ent, 40, 0);
+      const p = arcPts(cx, cy, rr, 0, Math.PI * 2, tol); p.pop();
+      r = { pts: ocsFix(p, ent), closed: true };
+    } else if (t === 'LWPOLYLINE') {
+      const flags = gv(ent, 70, 0); const verts = []; let cur = null;
+      for (const [c, v] of ent.g) {
+        if (c === 10) { cur = [+v, 0, 0]; verts.push(cur); }
+        else if (c === 20 && cur) cur[1] = +v;
+        else if (c === 42 && cur) cur[2] = +v;
+      }
+      r = polyFromVerts(verts, !!(flags & 1));
+      r.pts = ocsFix(r.pts, ent);
+    } else if (t === 'POLYLINE') {
+      const flags = gv(ent, 70, 0);
+      if (flags & (16 | 64)) { skipped[t + ' (maillage)'] = (skipped[t + ' (maillage)'] || 0) + 1; return; }
+      const verts = (ent.vertices || []).map(v => [gv(v, 10, 0), gv(v, 20, 0), gv(v, 42, 0)]);
+      r = polyFromVerts(verts, !!(flags & 1));
+    } else if (t === 'SPLINE') r = splinePts(ent, tol);
+    else if (t === 'ELLIPSE') r = ellipsePts(ent, tol);
+    else if (t === 'INSERT' && depth < 4) {
+      const b = dxf.blocks[gstr(ent, 2, '')];
+      if (!b) return;
+      const ix = gv(ent, 10, 0), iy = gv(ent, 20, 0), sx = gv(ent, 41, 1), sy = gv(ent, 42, 1), rot = gv(ent, 50, 0) * Math.PI / 180;
+      const c = Math.cos(rot), s = Math.sin(rot);
+      const nx = p => { const x = (p[0] - b.bx) * sx, y = (p[1] - b.by) * sy; return xf([ix + x * c - y * s, iy + x * s + y * c]); };
+      for (const e of b.ents) handle(e, nx, depth + 1);
+      return;
+    } else { if (!['TEXT', 'MTEXT', 'POINT', 'DIMENSION', 'HATCH', 'VIEWPORT', 'ATTDEF', 'ATTRIB', 'SOLID', '3DFACE'].includes(t)) skipped[t] = (skipped[t] || 0) + 1; else skipped[t] = (skipped[t] || 0) + 1; return; }
+    if (r && r.pts.length >= 2) out.push({ pts: r.pts.map(xf), closed: r.closed, type: t });
+  }
+  function polyFromVerts(verts, closed) {
+    const pts = [];
+    const n = verts.length;
+    for (let k = 0; k < n; k++) {
+      const a = verts[k];
+      if (k === n - 1 && !closed) { pts.push([a[0], a[1]]); break; }
+      const b = verts[(k + 1) % n];
+      const seg = bulgePts([a[0], a[1]], [b[0], b[1]], a[2], tol);
+      if (pts.length) seg.shift();
+      for (const p of seg) pts.push(p);
+    }
+    if (closed && pts.length > 1) { const f = pts[0], l = pts[pts.length - 1]; if (Math.hypot(f[0] - l[0], f[1] - l[1]) < 1e-9) pts.pop(); }
+    return { pts, closed };
+  }
+  const id = p => p;
+  for (const e of dxf.entities) handle(e, id, 0);
+  return { paths: out, skipped };
+};
+
+/* ---------------- Loop building ---------------- */
+function dist(a, b) { return Math.hypot(a[0] - b[0], a[1] - b[1]); }
+VC.buildLoops = function (paths, joinTol) {
+  const loops = [], open = [];
+  for (const p of paths) {
+    if (p.closed) loops.push(p.pts.slice());
+    else {
+      if (dist(p.pts[0], p.pts[p.pts.length - 1]) <= joinTol && p.pts.length > 2) { const q = p.pts.slice(); q.pop(); loops.push(q); }
+      else open.push(p.pts);
+    }
+  }
+  // spatial hash of endpoints
+  const cell = Math.max(joinTol * 4, 1e-6);
+  const grid = new Map();
+  const key = (x, y) => Math.floor(x / cell) + ',' + Math.floor(y / cell);
+  const used = new Uint8Array(open.length);
+  open.forEach((pts, i) => {
+    for (const end of [0, 1]) {
+      const p = end ? pts[pts.length - 1] : pts[0];
+      const k = key(p[0], p[1]);
+      if (!grid.has(k)) grid.set(k, []);
+      grid.get(k).push([i, end]);
+    }
+  });
+  function findNear(p, excl) {
+    const cx = Math.floor(p[0] / cell), cy = Math.floor(p[1] / cell);
+    let best = null, bd = joinTol;
+    for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) {
+      const arr = grid.get((cx + dx) + ',' + (cy + dy)); if (!arr) continue;
+      for (const [i, end] of arr) {
+        if (used[i] || i === excl) continue;
+        const q = end ? open[i][open[i].length - 1] : open[i][0];
+        const d = dist(p, q);
+        if (d <= bd) { bd = d; best = [i, end]; }
+      }
+    }
+    return best;
+  }
+  const chainsOpen = [];
+  for (let s = 0; s < open.length; s++) {
+    if (used[s]) continue;
+    used[s] = 1;
+    let chain = open[s].slice();
+    // extend forward
+    for (;;) {
+      const nb = findNear(chain[chain.length - 1], -1); if (!nb) break;
+      used[nb[0]] = 1;
+      let seg = open[nb[0]].slice(); if (nb[1] === 1) seg.reverse();
+      seg.shift(); chain = chain.concat(seg);
+      if (dist(chain[0], chain[chain.length - 1]) <= joinTol) break;
+    }
+    if (dist(chain[0], chain[chain.length - 1]) > joinTol) {
+      for (;;) {
+        const nb = findNear(chain[0], -1); if (!nb) break;
+        used[nb[0]] = 1;
+        let seg = open[nb[0]].slice(); if (nb[1] === 0) seg.reverse();
+        seg.pop(); chain = seg.concat(chain);
+        if (dist(chain[0], chain[chain.length - 1]) <= joinTol) break;
+      }
+    }
+    if (dist(chain[0], chain[chain.length - 1]) <= joinTol && chain.length > 3) { chain.pop(); loops.push(chain); }
+    else chainsOpen.push(chain);
+  }
+  return { loops: loops.map(dedupe).filter(l => l.length >= 3 && Math.abs(VC.area(l)) > 1e-9), openChains: chainsOpen };
+};
+function dedupe(pts) {
+  const r = [];
+  for (const p of pts) if (!r.length || dist(p, r[r.length - 1]) > 1e-9) r.push(p);
+  if (r.length > 1 && dist(r[0], r[r.length - 1]) < 1e-9) r.pop();
+  return r;
+}
+
+/* ---------------- polygon helpers ---------------- */
+VC.area = function (pts) { let a = 0; for (let i = 0, n = pts.length; i < n; i++) { const p = pts[i], q = pts[(i + 1) % n]; a += p[0] * q[1] - q[0] * p[1]; } return a / 2; };
+VC.bbox = function (pts) { let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity; for (const p of pts) { if (p[0] < x0) x0 = p[0]; if (p[0] > x1) x1 = p[0]; if (p[1] < y0) y0 = p[1]; if (p[1] > y1) y1 = p[1]; } return { x0, y0, x1, y1 }; };
+VC.pointInRing = function (pt, ring) {
+  let inside = false; const x = pt[0], y = pt[1];
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const xi = ring[i][0], yi = ring[i][1], xj = ring[j][0], yj = ring[j][1];
+    if (((yi > y) !== (yj > y)) && (x < (xj - xi) * (y - yi) / (yj - yi) + xi)) inside = !inside;
+  }
+  return inside;
+};
+function segDist2(p, a, b) {
+  let x = a[0], y = a[1], dx = b[0] - x, dy = b[1] - y;
+  if (dx !== 0 || dy !== 0) { const t = ((p[0] - x) * dx + (p[1] - y) * dy) / (dx * dx + dy * dy); if (t > 1) { x = b[0]; y = b[1]; } else if (t > 0) { x += dx * t; y += dy * t; } }
+  dx = p[0] - x; dy = p[1] - y; return dx * dx + dy * dy;
+}
+function signedDist(pt, rings) {
+  let inside = false, md = Infinity;
+  for (const ring of rings) {
+    if (VC.pointInRing(pt, ring)) inside = !inside;
+    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) md = Math.min(md, segDist2(pt, ring[i], ring[j]));
+  }
+  return (inside ? 1 : -1) * Math.sqrt(md);
+}
+VC.signedDist = signedDist;
+/* polylabel: pole of inaccessibility */
+VC.polylabel = function (rings, precision) {
+  const bb = VC.bbox(rings[0]);
+  const w = bb.x1 - bb.x0, h = bb.y1 - bb.y0, cs = Math.min(w, h);
+  precision = precision || Math.max(cs / 200, 0.1);
+  if (cs === 0) return { x: bb.x0, y: bb.y0, d: 0 };
+  let hcs = cs / 2;
+  const cells = [];
+  const mk = (x, y, hh) => { const d = signedDist([x, y], rings); return { x, y, h: hh, d, max: d + hh * Math.SQRT2 }; };
+  for (let x = bb.x0; x < bb.x1; x += cs) for (let y = bb.y0; y < bb.y1; y += cs) cells.push(mk(x + hcs, y + hcs, hcs));
+  // centroid guess
+  const c = VC.centroid(rings[0]);
+  let best = mk(c[0], c[1], 0);
+  const bc = mk(bb.x0 + w / 2, bb.y0 + h / 2, 0); if (bc.d > best.d) best = bc;
+  let iter = 0;
+  while (cells.length && iter < 20000) {
+    iter++;
+    let bi = 0; for (let i = 1; i < cells.length; i++) if (cells[i].max > cells[bi].max) bi = i;
+    const cell = cells[bi]; cells[bi] = cells[cells.length - 1]; cells.pop();
+    if (cell.d > best.d) best = cell;
+    if (cell.max - best.d <= precision) continue;
+    const hh = cell.h / 2;
+    cells.push(mk(cell.x - hh, cell.y - hh, hh), mk(cell.x + hh, cell.y - hh, hh), mk(cell.x - hh, cell.y + hh, hh), mk(cell.x + hh, cell.y + hh, hh));
+  }
+  return { x: best.x, y: best.y, d: best.d };
+};
+VC.centroid = function (pts) {
+  let a = 0, cx = 0, cy = 0;
+  for (let i = 0, n = pts.length; i < n; i++) { const p = pts[i], q = pts[(i + 1) % n]; const f = p[0] * q[1] - q[0] * p[1]; a += f; cx += (p[0] + q[0]) * f; cy += (p[1] + q[1]) * f; }
+  if (Math.abs(a) < 1e-12) { const b = VC.bbox(pts); return [(b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2]; }
+  return [cx / (3 * a), cy / (3 * a)];
+};
+/* RDP simplification for closed ring */
+VC.simplify = function (pts, tol) {
+  if (pts.length < 5) return pts.slice();
+  const t2 = tol * tol;
+  function rdp(a, b, out) {
+    let md = 0, mi = -1;
+    for (let i = a + 1; i < b; i++) { const d = segDist2(pts[i], pts[a], pts[b % pts.length]); if (d > md) { md = d; mi = i; } }
+    if (md > t2) { rdp(a, mi, out); rdp(mi, b, out); } else out.push(pts[a]);
+  }
+  // split at farthest point from pts[0]
+  let fi = 0, fd = 0; for (let i = 1; i < pts.length; i++) { const d = dist(pts[0], pts[i]); if (d > fd) { fd = d; fi = i; } }
+  const out = [];
+  rdp(0, fi, out); rdp(fi, pts.length, out);
+  return out.length >= 3 ? out : pts.slice();
+};
+
+/* ---------------- Pieces ---------------- */
+VC.UNIT_MM = { 0: 1, 1: 25.4, 2: 304.8, 4: 1, 5: 10, 6: 1000 };
+/* opts: {unitScale (mm per drawing unit), joinTol mm, ignoreOuter:'auto'|true|false} */
+VC.loadPieces = function (text, opts) {
+  opts = opts || {};
+  const dxf = VC.parseDXF(text);
+  const us = opts.unitScale || VC.UNIT_MM[dxf.insunits] || 1;
+  const tolDU = 0.03 / us; // 0.03 mm chord tolerance
+  const { paths, skipped } = VC.entitiesToPaths(dxf, tolDU);
+  const scaled = paths.map(p => ({ pts: p.pts.map(q => [q[0] * us, q[1] * us]), closed: p.closed }));
+  const { loops, openChains } = VC.buildLoops(scaled, opts.joinTol || 0.05);
+  // containment tree
+  const L = loops.map(l => ({ pts: l, a: Math.abs(VC.area(l)), bb: VC.bbox(l), parent: -1, depth: 0 }));
+  const order = L.map((_, i) => i).sort((a, b) => L[a].a - L[b].a);
+  for (let oi = 0; oi < order.length; oi++) {
+    const i = order[oi];
+    const probe = L[i].pts[0];
+    for (let oj = oi + 1; oj < order.length; oj++) {
+      const j = order[oj];
+      const bj = L[j].bb, bi = L[i].bb;
+      if (bi.x0 < bj.x0 || bi.x1 > bj.x1 || bi.y0 < bj.y0 || bi.y1 > bj.y1) continue;
+      if (VC.pointInRing(probe, L[j].pts) || VC.pointInRing(midPt(L[i].pts), L[j].pts)) { L[i].parent = j; break; }
+    }
+  }
+  function dep(i) { let d = 0, k = L[i].parent; while (k >= 0) { d++; k = L[k].parent; } return d; }
+  L.forEach((l, i) => l.depth = dep(i));
+  // detect outer frame: a top-level loop containing all other loops
+  let frame = -1;
+  const tops = L.map((l, i) => i).filter(i => L[i].depth === 0);
+  if (tops.length === 1 && L.length > 2) {
+    const t = tops[0];
+    const kids = L.filter(l => l.parent === t).length;
+    if (kids >= 2) frame = t;
+  }
+  let ignore = opts.ignoreOuter === 'auto' || opts.ignoreOuter === undefined ? frame >= 0 : !!opts.ignoreOuter && frame >= 0;
+  const shift = ignore ? 1 : 0;
+  const pieces = [];
+  L.forEach((l, i) => {
+    if (ignore && i === frame) return;
+    const d = l.depth - shift;
+    if (d % 2 !== 0) return; // holes
+    const outer = orient(l.pts, true);
+    const holes = L.filter((h, hi) => h.parent === i && (h.depth - shift) % 2 === 1).map(h => orient(h.pts, false));
+    pieces.push(makePiece(outer, holes));
+  });
+  return { pieces, openChains, skipped, insunits: dxf.insunits, unitScale: us, frameDetected: frame >= 0, frameIgnored: ignore, frame: frame >= 0 ? L[frame].pts : null, loopCount: L.length };
+};
+function midPt(pts) { const a = pts[0], b = pts[1]; return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; }
+function orient(pts, ccw) { const a = VC.area(pts); return (a > 0) === ccw ? pts : pts.slice().reverse(); }
+function makePiece(outer, holes) {
+  const area = Math.abs(VC.area(outer)) - holes.reduce((s, h) => s + Math.abs(VC.area(h)), 0);
+  const bb = VC.bbox(outer);
+  const lab = VC.polylabel([outer].concat(holes));
+  return { outer, holes, area, bb, cx: (bb.x0 + bb.x1) / 2, cy: (bb.y0 + bb.y1) / 2, label: [lab.x, lab.y], inR: lab.d, num: '', glass: '', grain: null };
+}
+
+/* Numbering: zones from top to bottom, then reading order (rows top->bottom, left->right) */
+VC.numberPieces = function (pieces, opts) {
+  opts = opts || {};
+  const nz = Math.max(1, opts.zones || 1);
+  const prefix = opts.prefix || '';
+  if (!pieces.length) return;
+  let y0 = Infinity, y1 = -Infinity;
+  for (const p of pieces) { y0 = Math.min(y0, p.bb.y0); y1 = Math.max(y1, p.bb.y1); }
+  const H = y1 - y0 || 1;
+  const zh = H / nz;
+  const rowH = opts.rowH || Math.max(20, H / nz / 12);
+  const groups = Array.from({ length: nz }, () => []);
+  for (const p of pieces) {
+    const z = Math.min(nz - 1, Math.floor((y1 - p.label[1]) / zh));
+    p.zone = z; groups[z].push(p);
+  }
+  groups.forEach((g, z) => {
+    // reading order: take topmost remaining piece as row seed; its row = pieces whose label lies within the seed's height
+    const rest = g.slice(); const ordered = [];
+    while (rest.length) {
+      let si = 0; for (let i = 1; i < rest.length; i++) if (rest[i].bb.y1 > rest[si].bb.y1 + 1e-6 || (Math.abs(rest[i].bb.y1 - rest[si].bb.y1) < 1e-6 && rest[i].bb.x0 < rest[si].bb.x0)) si = i;
+      const seed = rest[si];
+      const row = rest.filter(p => p === seed || (p.label[1] >= seed.bb.y0 && p.label[1] <= seed.bb.y1));
+      row.sort((a, b) => a.label[0] - b.label[0]);
+      for (const p of row) { ordered.push(p); rest.splice(rest.indexOf(p), 1); }
+    }
+    const letter = nz > 1 ? String.fromCharCode(65 + z) : prefix;
+    ordered.forEach((p, k) => { p.num = letter + (k + 1); });
+  });
+};
+
+/* ---------------- Single-stroke text ---------------- */
+VC.font = null; // {g:{ch:[[x1,y1,x2,y2]...]}, a:{ch:adv}}
+function normChar(ch) { return ch.normalize('NFD').replace(/[̀-ͯ]/g, ''); }
+VC.textWidth = function (str, h) {
+  const k = h / 0.75; let w = 0;
+  for (const c0 of str) { const c = normChar(c0); w += (VC.font.a[c] !== undefined ? VC.font.a[c] : VC.font.a['?']); }
+  return w * k;
+};
+/* returns polylines, text centered at (cx,cy) (cap-height centered) */
+VC.textPaths = function (str, h, cx, cy) {
+  const k = h / 0.75; const W = VC.textWidth(str, h);
+  let x = cx - W / 2; const base = cy - h / 2;
+  const segs = [];
+  for (const c0 of str) {
+    const c = normChar(c0);
+    const g = VC.font.g[c] || VC.font.g['?'];
+    for (const s of g) segs.push([[x + s[0] * k, base + (s[1] - 0.25) * k], [x + s[2] * k, base + (s[3] - 0.25) * k]]);
+    x += (VC.font.a[c] !== undefined ? VC.font.a[c] : VC.font.a['?']) * k;
+  }
+  // join consecutive segments
+  const out = [];
+  for (const s of segs) {
+    const last = out[out.length - 1];
+    if (last && dist(last[last.length - 1], s[0]) < 1e-6) last.push(s[1]); else out.push([s[0], s[1]]);
+  }
+  return out;
+};
+/* Grain arrow of length len, angle deg (0 = vers le haut du panneau), centered at c */
+VC.arrowPaths = function (cx, cy, len, deg) {
+  const a = (90 - deg) * Math.PI / 180; // deg measured clockwise from vertical? use: 0 = up, 90 = right
+  const ux = Math.cos(a), uy = Math.sin(a);
+  const p0 = [cx - ux * len / 2, cy - uy * len / 2], p1 = [cx + ux * len / 2, cy + uy * len / 2];
+  const hl = Math.min(len * 0.3, 6), ha = 28 * Math.PI / 180;
+  const l = [p1[0] - hl * Math.cos(a - ha), p1[1] - hl * Math.sin(a - ha)];
+  const r = [p1[0] - hl * Math.cos(a + ha), p1[1] - hl * Math.sin(a + ha)];
+  return [[p0, p1], [l, p1, r]];
+};
+
+/* Build annotations (pen paths) for a piece, in panel coordinates.
+   opts: {textH, minH, showGlass, glassCode(fn), grainDeg(fn)} */
+VC.annotate = function (p, opts) {
+  const lines = [p.num];
+  const code = opts.glassCode ? opts.glassCode(p) : '';
+  if (code) lines.push(code);
+  const grain = opts.grainDeg ? opts.grainDeg(p) : null;
+  const rings = [p.outer].concat(p.holes);
+  let h = opts.textH || 8;
+  const minH = opts.minH || 3;
+  const gap = 0.45;
+  const tryFit = (h) => {
+    const tw = Math.max(...lines.map(s => VC.textWidth(s, h)));
+    const arrowLen = grain !== null && grain !== undefined ? h * 2.4 : 0;
+    const blockH = lines.length * h + (lines.length - 1) * h * gap + (arrowLen ? h * gap + arrowLen * 0.9 : 0);
+    const blockW = Math.max(tw, arrowLen ? h * 1.2 : 0);
+    return { tw, arrowLen, blockH, blockW };
+  };
+  // search best center + size: start at polylabel
+  const c = p.label;
+  let fit, ok = false;
+  for (; h >= minH - 1e-9; h *= 0.85) {
+    fit = tryFit(h);
+    if (boxInside(c, fit.blockW + 1, fit.blockH + 1, rings)) { ok = true; break; }
+  }
+  if (!ok) { h = minH; fit = tryFit(h); }
+  const paths = [];
+  let y = c[1] + fit.blockH / 2;
+  for (const s of lines) { y -= h / 2; for (const pl of VC.textPaths(s, h, c[0], y)) paths.push(pl); y -= h / 2 + h * gap; }
+  if (fit.arrowLen) {
+    const alen = fit.arrowLen;
+    const ay = y + h * gap - alen * 0.45;
+    // arrow length along its direction, but keep it within block; rotate about block point
+    for (const pl of VC.arrowPaths(c[0], ay, alen * 0.9, grain)) paths.push(pl);
+  }
+  return { paths, fits: ok, h };
+};
+function boxInside(c, w, h, rings) {
+  const pts = [[c[0] - w / 2, c[1] - h / 2], [c[0] + w / 2, c[1] - h / 2], [c[0] + w / 2, c[1] + h / 2], [c[0] - w / 2, c[1] + h / 2], [c[0], c[1] + h / 2], [c[0], c[1] - h / 2], [c[0] - w / 2, c[1]], [c[0] + w / 2, c[1]]];
+  for (const q of pts) if (signedDist(q, rings) <= 0.5) return false;
+  // also no ring vertex inside the box
+  for (const r of rings) for (const q of r) if (q[0] > c[0] - w / 2 && q[0] < c[0] + w / 2 && q[1] > c[1] - h / 2 && q[1] < c[1] + h / 2) return false;
+  return true;
+}
+
+/* ---------------- Nesting (raster bottom-left fill, true shape) ----------------
+   items: [{id, rings:[outer,...holes]}]  opts: {W, L, margin, spacing, res, rotations:[deg]}  */
+VC.rotPts = function (pts, deg) { const a = deg * Math.PI / 180, c = Math.cos(a), s = Math.sin(a); return pts.map(p => [p[0] * c - p[1] * s, p[0] * s + p[1] * c]); };
+function rasterize(rings, res, dil) {
+  const bb = VC.bbox(rings[0]);
+  const pad = dil + 2;
+  const ox = bb.x0 - pad * res, oy = bb.y0 - pad * res;
+  const w = Math.ceil((bb.x1 - bb.x0) / res) + 2 * pad + 1, h = Math.ceil((bb.y1 - bb.y0) / res) + 2 * pad + 1;
+  const g = new Uint8Array(w * h);
+  // scanline at cell centers (even-odd over all rings)
+  for (let j = 0; j < h; j++) {
+    const y = oy + (j + 0.5) * res;
+    const xs = [];
+    for (const r of rings) for (let i = 0, k = r.length - 1; i < r.length; k = i++) {
+      const a = r[k], b = r[i];
+      if ((a[1] > y) !== (b[1] > y)) xs.push(a[0] + (y - a[1]) * (b[0] - a[0]) / (b[1] - a[1]));
+    }
+    xs.sort((a, b) => a - b);
+    for (let q = 0; q + 1 < xs.length; q += 2) {
+      const i0 = Math.max(0, Math.floor((xs[q] - ox) / res)), i1 = Math.min(w - 1, Math.floor((xs[q + 1] - ox) / res));
+      for (let i = i0; i <= i1; i++) g[j * w + i] = 1;
+    }
+  }
+  // edges (conservative)
+  for (const r of rings) for (let i = 0, k = r.length - 1; i < r.length; k = i++) {
+    const a = r[k], b = r[i]; const n = Math.ceil(dist(a, b) / (res * 0.25)) + 1;
+    for (let t = 0; t <= n; t++) {
+      const x = a[0] + (b[0] - a[0]) * t / n, y = a[1] + (b[1] - a[1]) * t / n;
+      const ci = Math.floor((x - ox) / res), cj = Math.floor((y - oy) / res);
+      if (ci >= 0 && cj >= 0 && ci < w && cj < h) g[cj * w + ci] = 1;
+    }
+  }
+  // dilation (disk radius dil cells)
+  let out = g;
+  if (dil > 0) {
+    out = new Uint8Array(w * h);
+    const disk = [];
+    for (let dy = -dil; dy <= dil; dy++) for (let dx = -dil; dx <= dil; dx++) if (dx * dx + dy * dy <= dil * dil + dil) disk.push([dx, dy]);
+    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (g[j * w + i]) {
+      // only boundary cells need full disk
+      const interior = i > 0 && j > 0 && i < w - 1 && j < h - 1 && g[j * w + i - 1] && g[j * w + i + 1] && g[(j - 1) * w + i] && g[(j + 1) * w + i];
+      if (interior) { out[j * w + i] = 1; continue; }
+      for (const [dx, dy] of disk) { const x = i + dx, y = j + dy; if (x >= 0 && y >= 0 && x < w && y < h) out[y * w + x] = 1; }
+    }
+  }
+  // trim empty rows/cols and build runs
+  let minI = w, maxI = -1, minJ = h, maxJ = -1;
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (out[j * w + i]) { if (i < minI) minI = i; if (i > maxI) maxI = i; if (j < minJ) minJ = j; if (j > maxJ) maxJ = j; }
+  const rows = [];
+  for (let j = minJ; j <= maxJ; j++) {
+    const runs = []; let s = -1;
+    for (let i = minI; i <= maxI + 1; i++) {
+      const v = i <= maxI && out[j * w + i];
+      if (v && s < 0) s = i; else if (!v && s >= 0) { runs.push(s - minI, i - 1 - minI); s = -1; }
+    }
+    rows.push(runs);
+  }
+  return { rows, w: maxI - minI + 1, h: maxJ - minJ + 1, ox: ox + minI * res, oy: oy + minJ * res };
+}
+VC.nest = function (items, opts, onProgress) {
+  const res = opts.res || 2;
+  const W = Math.floor((opts.W - 2 * opts.margin) / res), Lc = Math.floor((opts.L - 2 * opts.margin) / res);
+  const dil = Math.max(0, Math.ceil((opts.spacing / 2) / res));
+  const rots = opts.rotations || [0, 90, 180, 270];
+  const prepCache = new Map();
+  const prepared = items.map(it => {
+    if (it.id != null && prepCache.has(it.id)) return Object.assign({}, prepCache.get(it.id), { it });
+    const pr = prepOne(it);
+    if (it.id != null) prepCache.set(it.id, pr);
+    return pr;
+  });
+  function prepOne(it) {
+    const variants = rots.map(deg => {
+      const rr = it.rings.map(r => VC.rotPts(VC.simplify(r, 0.15), deg));
+      const ras = rasterize(rr, res, dil);
+      return { deg, ras };
+    }).filter(v => v.ras.w <= W && v.ras.h <= Lc);
+    const a = Math.abs(VC.area(it.rings[0]));
+    const bb = VC.bbox(it.rings[0]);
+    const cells = variants.length ? variants[0].ras.rows.reduce((t, r) => { for (let k = 0; k < r.length; k += 2) t += r[k + 1] - r[k] + 1; return t; }, 0) : 0;
+    return { it, variants, cells, key: Math.max(bb.x1 - bb.x0, bb.y1 - bb.y0) * 0.3 + Math.sqrt(a) };
+  }
+  const tooBig = prepared.filter(p => !p.variants.length).map(p => p.it.id);
+  const order = prepared.filter(p => p.variants.length).sort((a, b) => b.key - a.key);
+  const sheets = [];
+  function newSheet() {
+    const s = { occ: new Uint8Array(W * Lc), pre: new Int32Array((W + 1) * Lc), placements: [], maxY: 0, free: W * Lc };
+    sheets.push(s); return s;
+  }
+  function rowBusy(s, y, x0, x1) { const b = y * (W + 1); return s.pre[b + x1 + 1] - s.pre[b + x0] > 0; }
+  // returns -1 if fits, else the next x worth trying
+  function fits(s, ras, x, y) {
+    for (let r = 0; r < ras.h; r++) {
+      const runs = ras.rows[r]; const yy = y + r;
+      for (let k = 0; k < runs.length; k += 2) {
+        const a = x + runs[k], b = x + runs[k + 1];
+        if (rowBusy(s, yy, a, b)) {
+          let i = b; const base = yy * W; while (i >= a && !s.occ[base + i]) i--;
+          return i - runs[k] + 1;
+        }
+      }
+    }
+    return -1;
+  }
+  function place(s, ras, x, y) {
+    for (let r = 0; r < ras.h; r++) {
+      const runs = ras.rows[r]; const yy = y + r;
+      for (let k = 0; k < runs.length; k += 2) for (let i = x + runs[k]; i <= x + runs[k + 1]; i++) s.occ[yy * W + i] = 1;
+      const b = yy * (W + 1); let acc = 0; s.pre[b] = 0;
+      for (let i = 0; i < W; i++) { acc += s.occ[yy * W + i]; s.pre[b + i + 1] = acc; }
+    }
+  }
+  function bestOn(s, pr) {
+    let best = null;
+    if (s.free < pr.cells) return null;
+    for (const v of pr.variants) {
+      const ras = v.ras;
+      const yLimit = best && !opts.score ? Math.min(Lc - ras.h, best.top - ras.h) : Lc - ras.h;
+      let found = null;
+      // fill mode: occupancy only grows on this sheet, so the first free spot of a variant never moves back
+      const y0 = hints ? (v.hy || 0) : 0;
+      for (let y = y0; y <= yLimit && !found; y++) {
+        for (let x = (hints && y === y0 ? (v.hx || 0) : 0); x <= W - ras.w;) { const nx = fits(s, ras, x, y); if (nx < 0) { found = { x, y }; break; } x = Math.max(x + 1, nx); }
+      }
+      if (hints) { if (found) { v.hy = found.y; v.hx = found.x; } else if (!best) { v.hy = Math.max(v.hy || 0, Lc); } }
+      if (found) {
+        const top = found.y + ras.h;
+        const sc = opts.score === 'y' ? found.y * 1e6 + found.x : opts.score === 'mix' ? (found.y + top) * 5e5 + found.x : top * 1e6 + found.x;
+        if (!best || sc < best.sc) best = { v, x: found.x, y: found.y, top, sc };
+      }
+    }
+    return best;
+  }
+  let hints = false;
+  if (opts.fill) {
+    // fill ONE sheet with as many copies as possible (round-robin over the given pieces)
+    hints = true;
+    const s = newSheet();
+    let active = order.slice();
+    const maxCopies = opts.maxCopies || 3000;
+    let count = 0;
+    while (active.length && count < maxCopies) {
+      const still = [];
+      for (const pr of active) {
+        const b = bestOn(s, pr);
+        if (b) { commit(s, pr, b); still.push(pr); count++; if (count >= maxCopies) break; }
+      }
+      active = still;
+      if (onProgress) onProgress(Math.min(0.99, 1 - s.free / (W * Lc)));
+    }
+    if (onProgress) onProgress(1);
+    return { sheets: sheets.map(s => ({ placements: s.placements, usedLength: Math.min(opts.L, s.maxY + opts.margin) })), tooBig, fill: true };
+  }
+  let done = 0;
+  for (const pr of order) {
+    let placed = false;
+    for (const s of sheets) {
+      const b = bestOn(s, pr);
+      if (b) { commit(s, pr, b); placed = true; break; }
+    }
+    if (!placed) { const s = newSheet(); const b = bestOn(s, pr); if (b) commit(s, pr, b); else tooBig.push(pr.it.id); }
+    done++; if (onProgress) onProgress(done / order.length);
+  }
+  function commit(s, pr, b) {
+    place(s, b.v.ras, b.x, b.y); s.free -= pr.cells;
+    // transform: rotate by deg, then translate so that raster origin maps to cell (x,y)
+    const tx = opts.margin + b.x * res - b.v.ras.ox, ty = opts.margin + b.y * res - b.v.ras.oy;
+    s.placements.push({ id: pr.it.id, deg: b.v.deg, tx, ty });
+    s.maxY = Math.max(s.maxY, opts.margin + (b.y + b.v.ras.h) * res);
+  }
+  return { sheets: sheets.map(s => ({ placements: s.placements, usedLength: Math.min(opts.L, s.maxY + opts.margin) })), tooBig };
+};
+/* Fill one sheet with as many copies as possible: tries several placement strategies and keeps the best */
+VC.fillBest = function (items, opts, onProgress) {
+  const base = opts.rotations || [0, 90, 180, 270];
+  const rotSets = [base];
+  if (base.length === 4) rotSets.push([0, 45, 90, 135, 180, 225, 270, 315]);
+  if (base.length === 8) rotSets.push([0, 90, 180, 270]);
+  const combos = [];
+  for (const rotations of rotSets) for (const score of [undefined, 'y', 'mix']) combos.push({ rotations, score });
+  let best = null, k = 0;
+  const better = (a, b) => !b || a.n > b.n || (a.n === b.n && a.len < b.len);
+  for (const c of combos) {
+    const r = VC.nest(items, Object.assign({}, opts, c, { fill: true }));
+    const cand = { r, n: r.sheets[0] ? r.sheets[0].placements.length : 0, len: r.sheets[0] ? r.sheets[0].usedLength : 0, c };
+    if (better(cand, best)) best = cand;
+    k++; if (onProgress) onProgress(k / (combos.length + 1));
+  }
+  // refine the winning strategy at 1 mm precision when the sheet allows it
+  if (best && (opts.res || 2) > 1) {
+    const r = VC.nest(items, Object.assign({}, opts, best.c, { fill: true, res: 1 }));
+    const cand = { r, n: r.sheets[0] ? r.sheets[0].placements.length : 0, len: r.sheets[0] ? r.sheets[0].usedLength : 0, c: best.c };
+    if (better(cand, best)) best = cand;
+  }
+  if (onProgress) onProgress(1);
+  return best.r;
+};
+/* Normal nesting, trying a few placement strategies; keeps the fewest sheets, then the shortest last sheet */
+VC.nestBest = function (items, opts, onProgress) {
+  const base = opts.rotations || [0, 90, 180, 270];
+  const combos = [{ rotations: base, score: undefined }];
+  const extra = items.length <= 400;
+  if (extra) {
+    combos.push({ rotations: base, score: 'y' }, { rotations: base, score: 'mix' });
+    if (base.length === 4) combos.push({ rotations: [0, 45, 90, 135, 180, 225, 270, 315], score: undefined }, { rotations: [0, 45, 90, 135, 180, 225, 270, 315], score: 'y' });
+  }
+  let best = null;
+  combos.forEach((c, k) => {
+    const r = VC.nest(items, Object.assign({}, opts, c), p => { if (onProgress) onProgress((k + p) / combos.length); });
+    const n = r.sheets.length, last = n ? r.sheets[n - 1].usedLength : 0;
+    if (!best || r.tooBig.length < best.r.tooBig.length || (r.tooBig.length === best.r.tooBig.length && (n < best.n || (n === best.n && last < best.last)))) best = { r, n, last };
+  });
+  if (onProgress) onProgress(1);
+  return best.r;
+};
+VC.xform = function (pts, pl) { const r = VC.rotPts(pts, pl.deg); return r.map(p => [p[0] + pl.tx, p[1] + pl.ty]); };
+
+/* ---------------- DXF writer (R12) ---------------- */
+VC.writeDXF = function (layers) {
+  // layers: [{name, color, paths:[{pts, closed}]}]
+  const o = [];
+  const w = (c, v) => { o.push(String(c)); o.push(String(v)); };
+  w(0, 'SECTION'); w(2, 'HEADER'); w(9, '$ACADVER'); w(1, 'AC1009'); w(9, '$INSUNITS'); w(70, 4); w(9, '$MEASUREMENT'); w(70, 1); w(0, 'ENDSEC');
+  w(0, 'SECTION'); w(2, 'TABLES'); w(0, 'TABLE'); w(2, 'LAYER'); w(70, layers.length);
+  for (const L of layers) { w(0, 'LAYER'); w(2, L.name); w(70, 0); w(62, L.color); w(6, 'CONTINUOUS'); }
+  w(0, 'ENDTAB'); w(0, 'ENDSEC');
+  w(0, 'SECTION'); w(2, 'ENTITIES');
+  const f = v => (Math.round(v * 10000) / 10000).toString();
+  for (const L of layers) for (const p of L.paths) {
+    if (p.pts.length === 2 && !p.closed) {
+      w(0, 'LINE'); w(8, L.name); w(62, L.color); w(10, f(p.pts[0][0])); w(20, f(p.pts[0][1])); w(30, 0); w(11, f(p.pts[1][0])); w(21, f(p.pts[1][1])); w(31, 0);
+      continue;
+    }
+    w(0, 'POLYLINE'); w(8, L.name); w(62, L.color); w(66, 1); w(10, 0); w(20, 0); w(30, 0); w(70, p.closed ? 1 : 0);
+    for (const q of p.pts) { w(0, 'VERTEX'); w(8, L.name); w(10, f(q[0])); w(20, f(q[1])); w(30, 0); }
+    w(0, 'SEQEND'); w(8, L.name);
+  }
+  w(0, 'ENDSEC'); w(0, 'EOF');
+  return o.join('\r\n') + '\r\n';
+};
+
+if (typeof module !== 'undefined' && module.exports) module.exports = VC; else root.VC = VC;
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+VC.font = {"g":{" ":[],"!":[[0.179,1.0,0.179,0.5],[0.179,0.321,0.143,0.286],[0.143,0.286,0.179,0.25],[0.179,0.25,0.214,0.286],[0.214,0.286,0.179,0.321]],"\"":[[0.143,1.0,0.143,0.75],[0.429,1.0,0.429,0.75]],"#":[[0.393,1.143,0.143,0.0],[0.607,1.143,0.357,0.0],[0.143,0.679,0.643,0.679],[0.107,0.464,0.607,0.464]],"$":[[0.286,1.143,0.286,0.107],[0.429,1.143,0.429,0.107],[0.607,0.893,0.536,0.964],[0.536,0.964,0.429,1.0],[0.429,1.0,0.286,1.0],[0.286,1.0,0.179,0.964],[0.179,0.964,0.107,0.893],[0.107,0.893,0.107,0.821],[0.107,0.821,0.143,0.75],[0.143,0.75,0.179,0.714],[0.179,0.714,0.25,0.679],[0.25,0.679,0.464,0.607],[0.464,0.607,0.536,0.571],[0.536,0.571,0.571,0.536],[0.571,0.536,0.607,0.464],[0.607,0.464,0.607,0.357],[0.607,0.357,0.536,0.286],[0.536,0.286,0.429,0.25],[0.429,0.25,0.286,0.25],[0.286,0.25,0.179,0.286],[0.179,0.286,0.107,0.357]],"%":[[0.75,1.0,0.107,0.25],[0.286,1.0,0.357,0.929],[0.357,0.929,0.357,0.857],[0.357,0.857,0.321,0.786],[0.321,0.786,0.25,0.75],[0.25,0.75,0.179,0.75],[0.179,0.75,0.107,0.821],[0.107,0.821,0.107,0.893],[0.107,0.893,0.143,0.964],[0.143,0.964,0.214,1.0],[0.214,1.0,0.286,1.0],[0.286,1.0,0.357,0.964],[0.357,0.964,0.464,0.929],[0.464,0.929,0.571,0.929],[0.571,0.929,0.679,0.964],[0.679,0.964,0.75,1.0],[0.607,0.5,0.536,0.464],[0.536,0.464,0.5,0.393],[0.5,0.393,0.5,0.321],[0.5,0.321,0.571,0.25],[0.571,0.25,0.643,0.25],[0.643,0.25,0.714,0.286],[0.714,0.286,0.75,0.357],[0.75,0.357,0.75,0.429],[0.75,0.429,0.679,0.5],[0.679,0.5,0.607,0.5]],"&":[[0.821,0.679,0.821,0.714],[0.821,0.714,0.786,0.75],[0.786,0.75,0.75,0.75],[0.75,0.75,0.714,0.714],[0.714,0.714,0.679,0.643],[0.679,0.643,0.607,0.464],[0.607,0.464,0.536,0.357],[0.536,0.357,0.464,0.286],[0.464,0.286,0.393,0.25],[0.393,0.25,0.25,0.25],[0.25,0.25,0.179,0.286],[0.179,0.286,0.143,0.321],[0.143,0.321,0.107,0.393],[0.107,0.393,0.107,0.464],[0.107,0.464,0.143,0.536],[0.143,0.536,0.179,0.571],[0.179,0.571,0.429,0.714],[0.429,0.714,0.464,0.75],[0.464,0.75,0.5,0.821],[0.5,0.821,0.5,0.893],[0.5,0.893,0.464,0.964],[0.464,0.964,0.393,1.0],[0.393,1.0,0.321,0.964],[0.321,0.964,0.286,0.893],[0.286,0.893,0.286,0.821],[0.286,0.821,0.321,0.714],[0.321,0.714,0.393,0.607],[0.393,0.607,0.571,0.357],[0.571,0.357,0.643,0.286],[0.643,0.286,0.714,0.25],[0.714,0.25,0.786,0.25],[0.786,0.25,0.821,0.286],[0.821,0.286,0.821,0.321]],"'":[[0.179,0.929,0.143,0.964],[0.143,0.964,0.179,1.0],[0.179,1.0,0.214,0.964],[0.214,0.964,0.214,0.893],[0.214,0.893,0.179,0.821],[0.179,0.821,0.143,0.786]],"(":[[0.393,1.143,0.321,1.071],[0.321,1.071,0.25,0.964],[0.25,0.964,0.179,0.821],[0.179,0.821,0.143,0.643],[0.143,0.643,0.143,0.5],[0.143,0.5,0.179,0.321],[0.179,0.321,0.25,0.179],[0.25,0.179,0.321,0.071],[0.321,0.071,0.393,0.0]],")":[[0.107,1.143,0.179,1.071],[0.179,1.071,0.25,0.964],[0.25,0.964,0.321,0.821],[0.321,0.821,0.357,0.643],[0.357,0.643,0.357,0.5],[0.357,0.5,0.321,0.321],[0.321,0.321,0.25,0.179],[0.25,0.179,0.179,0.071],[0.179,0.071,0.107,0.0]],"*":[[0.286,0.786,0.286,0.357],[0.107,0.679,0.464,0.464],[0.464,0.679,0.107,0.464]],"+":[[0.464,0.893,0.464,0.25],[0.143,0.571,0.786,0.571]],",":[[0.179,0.393,0.143,0.357],[0.143,0.357,0.107,0.393],[0.107,0.393,0.143,0.429],[0.143,0.429,0.179,0.393],[0.179,0.393,0.179,0.321],[0.179,0.321,0.107,0.25]],"-":[[0.143,0.571,0.786,0.571]],".":[[0.143,0.429,0.107,0.393],[0.107,0.393,0.143,0.357],[0.143,0.357,0.179,0.393],[0.179,0.393,0.143,0.429]],"/":[[0.714,1.143,0.071,0.0]],"0":[[0.321,1.0,0.214,0.964],[0.214,0.964,0.143,0.857],[0.143,0.857,0.107,0.679],[0.107,0.679,0.107,0.571],[0.107,0.571,0.143,0.393],[0.143,0.393,0.214,0.286],[0.214,0.286,0.321,0.25],[0.321,0.25,0.393,0.25],[0.393,0.25,0.5,0.286],[0.5,0.286,0.571,0.393],[0.571,0.393,0.607,0.571],[0.607,0.571,0.607,0.679],[0.607,0.679,0.571,0.857],[0.571,0.857,0.5,0.964],[0.5,0.964,0.393,1.0],[0.393,1.0,0.321,1.0]],"1":[[0.214,0.857,0.286,0.893],[0.286,0.893,0.393,1.0],[0.393,1.0,0.393,0.25]],"2":[[0.143,0.821,0.143,0.857],[0.143,0.857,0.179,0.929],[0.179,0.929,0.214,0.964],[0.214,0.964,0.286,1.0],[0.286,1.0,0.429,1.0],[0.429,1.0,0.5,0.964],[0.5,0.964,0.536,0.929],[0.536,0.929,0.571,0.857],[0.571,0.857,0.571,0.786],[0.571,0.786,0.536,0.714],[0.536,0.714,0.464,0.607],[0.464,0.607,0.107,0.25],[0.107,0.25,0.607,0.25]],"3":[[0.179,1.0,0.571,1.0],[0.571,1.0,0.357,0.714],[0.357,0.714,0.464,0.714],[0.464,0.714,0.536,0.679],[0.536,0.679,0.571,0.643],[0.571,0.643,0.607,0.536],[0.607,0.536,0.607,0.464],[0.607,0.464,0.571,0.357],[0.571,0.357,0.5,0.286],[0.5,0.286,0.393,0.25],[0.393,0.25,0.286,0.25],[0.286,0.25,0.179,0.286],[0.179,0.286,0.143,0.321],[0.143,0.321,0.107,0.393]],"4":[[0.464,1.0,0.107,0.5],[0.107,0.5,0.643,0.5],[0.464,1.0,0.464,0.25]],"5":[[0.536,1.0,0.179,1.0],[0.179,1.0,0.143,0.679],[0.143,0.679,0.179,0.714],[0.179,0.714,0.286,0.75],[0.286,0.75,0.393,0.75],[0.393,0.75,0.5,0.714],[0.5,0.714,0.571,0.643],[0.571,0.643,0.607,0.536],[0.607,0.536,0.607,0.464],[0.607,0.464,0.571,0.357],[0.571,0.357,0.5,0.286],[0.5,0.286,0.393,0.25],[0.393,0.25,0.286,0.25],[0.286,0.25,0.179,0.286],[0.179,0.286,0.143,0.321],[0.143,0.321,0.107,0.393]],"6":[[0.571,0.893,0.536,0.964],[0.536,0.964,0.429,1.0],[0.429,1.0,0.357,1.0],[0.357,1.0,0.25,0.964],[0.25,0.964,0.179,0.857],[0.179,0.857,0.143,0.679],[0.143,0.679,0.143,0.5],[0.143,0.5,0.179,0.357],[0.179,0.357,0.25,0.286],[0.25,0.286,0.357,0.25],[0.357,0.25,0.393,0.25],[0.393,0.25,0.5,0.286],[0.5,0.286,0.571,0.357],[0.571,0.357,0.607,0.464],[0.607,0.464,0.607,0.5],[0.607,0.5,0.571,0.607],[0.571,0.607,0.5,0.679],[0.5,0.679,0.393,0.714],[0.393,0.714,0.357,0.714],[0.357,0.714,0.25,0.679],[0.25,0.679,0.179,0.607],[0.179,0.607,0.143,0.5]],"7":[[0.607,1.0,0.25,0.25],[0.107,1.0,0.607,1.0]],"8":[[0.286,1.0,0.179,0.964],[0.179,0.964,0.143,0.893],[0.143,0.893,0.143,0.821],[0.143,0.821,0.179,0.75],[0.179,0.75,0.25,0.714],[0.25,0.714,0.393,0.679],[0.393,0.679,0.5,0.643],[0.5,0.643,0.571,0.571],[0.571,0.571,0.607,0.5],[0.607,0.5,0.607,0.393],[0.607,0.393,0.571,0.321],[0.571,0.321,0.536,0.286],[0.536,0.286,0.429,0.25],[0.429,0.25,0.286,0.25],[0.286,0.25,0.179,0.286],[0.179,0.286,0.143,0.321],[0.143,0.321,0.107,0.393],[0.107,0.393,0.107,0.5],[0.107,0.5,0.143,0.571],[0.143,0.571,0.214,0.643],[0.214,0.643,0.321,0.679],[0.321,0.679,0.464,0.714],[0.464,0.714,0.536,0.75],[0.536,0.75,0.571,0.821],[0.571,0.821,0.571,0.893],[0.571,0.893,0.536,0.964],[0.536,0.964,0.429,1.0],[0.429,1.0,0.286,1.0]],"9":[[0.571,0.75,0.536,0.643],[0.536,0.643,0.464,0.571],[0.464,0.571,0.357,0.536],[0.357,0.536,0.321,0.536],[0.321,0.536,0.214,0.571],[0.214,0.571,0.143,0.643],[0.143,0.643,0.107,0.75],[0.107,0.75,0.107,0.786],[0.107,0.786,0.143,0.893],[0.143,0.893,0.214,0.964],[0.214,0.964,0.321,1.0],[0.321,1.0,0.357,1.0],[0.357,1.0,0.464,0.964],[0.464,0.964,0.536,0.893],[0.536,0.893,0.571,0.75],[0.571,0.75,0.571,0.571],[0.571,0.571,0.536,0.393],[0.536,0.393,0.464,0.286],[0.464,0.286,0.357,0.25],[0.357,0.25,0.286,0.25],[0.286,0.25,0.179,0.286],[0.179,0.286,0.143,0.357]],":":[[0.143,0.679,0.107,0.643],[0.107,0.643,0.143,0.607],[0.143,0.607,0.179,0.643],[0.179,0.643,0.143,0.679],[0.143,0.429,0.107,0.393],[0.107,0.393,0.143,0.357],[0.143,0.357,0.179,0.393],[0.179,0.393,0.143,0.429]],";":[[0.143,0.679,0.107,0.643],[0.107,0.643,0.143,0.607],[0.143,0.607,0.179,0.643],[0.179,0.643,0.143,0.679],[0.179,0.393,0.143,0.357],[0.143,0.357,0.107,0.393],[0.107,0.393,0.143,0.429],[0.143,0.429,0.179,0.393],[0.179,0.393,0.179,0.321],[0.179,0.321,0.107,0.25]],"<":[[0.714,0.893,0.143,0.571],[0.143,0.571,0.714,0.25]],"=":[[0.143,0.679,0.786,0.679],[0.143,0.464,0.786,0.464]],">":[[0.143,0.893,0.714,0.571],[0.714,0.571,0.143,0.25]],"?":[[0.107,0.821,0.107,0.857],[0.107,0.857,0.143,0.929],[0.143,0.929,0.179,0.964],[0.179,0.964,0.25,1.0],[0.25,1.0,0.393,1.0],[0.393,1.0,0.464,0.964],[0.464,0.964,0.5,0.929],[0.5,0.929,0.536,0.857],[0.536,0.857,0.536,0.786],[0.536,0.786,0.5,0.714],[0.5,0.714,0.464,0.679],[0.464,0.679,0.321,0.607],[0.321,0.607,0.321,0.5],[0.321,0.321,0.286,0.286],[0.286,0.286,0.321,0.25],[0.321,0.25,0.357,0.286],[0.357,0.286,0.321,0.321]],"@":[[0.643,0.714,0.607,0.786],[0.607,0.786,0.536,0.821],[0.536,0.821,0.429,0.821],[0.429,0.821,0.357,0.786],[0.357,0.786,0.321,0.75],[0.321,0.75,0.286,0.643],[0.286,0.643,0.286,0.536],[0.286,0.536,0.321,0.464],[0.321,0.464,0.393,0.429],[0.393,0.429,0.5,0.429],[0.5,0.429,0.571,0.464],[0.571,0.464,0.607,0.536],[0.429,0.821,0.357,0.75],[0.357,0.75,0.321,0.643],[0.321,0.643,0.321,0.536],[0.321,0.536,0.357,0.464],[0.357,0.464,0.393,0.429],[0.643,0.821,0.607,0.536],[0.607,0.536,0.607,0.464],[0.607,0.464,0.679,0.429],[0.679,0.429,0.75,0.429],[0.75,0.429,0.821,0.5],[0.821,0.5,0.857,0.607],[0.857,0.607,0.857,0.679],[0.857,0.679,0.821,0.786],[0.821,0.786,0.786,0.857],[0.786,0.857,0.714,0.929],[0.714,0.929,0.643,0.964],[0.643,0.964,0.536,1.0],[0.536,1.0,0.429,1.0],[0.429,1.0,0.321,0.964],[0.321,0.964,0.25,0.929],[0.25,0.929,0.179,0.857],[0.179,0.857,0.143,0.786],[0.143,0.786,0.107,0.679],[0.107,0.679,0.107,0.571],[0.107,0.571,0.143,0.464],[0.143,0.464,0.179,0.393],[0.179,0.393,0.25,0.321],[0.25,0.321,0.321,0.286],[0.321,0.286,0.429,0.25],[0.429,0.25,0.536,0.25],[0.536,0.25,0.643,0.286],[0.643,0.286,0.714,0.321],[0.714,0.321,0.75,0.357],[0.679,0.821,0.643,0.536],[0.643,0.536,0.643,0.464],[0.643,0.464,0.679,0.429]],"A":[[0.321,1.0,0.036,0.25],[0.321,1.0,0.607,0.25],[0.143,0.5,0.5,0.5]],"B":[[0.143,1.0,0.143,0.25],[0.143,1.0,0.464,1.0],[0.464,1.0,0.571,0.964],[0.571,0.964,0.607,0.929],[0.607,0.929,0.643,0.857],[0.643,0.857,0.643,0.786],[0.643,0.786,0.607,0.714],[0.607,0.714,0.571,0.679],[0.571,0.679,0.464,0.643],[0.143,0.643,0.464,0.643],[0.464,0.643,0.571,0.607],[0.571,0.607,0.607,0.571],[0.607,0.571,0.643,0.5],[0.643,0.5,0.643,0.393],[0.643,0.393,0.607,0.321],[0.607,0.321,0.571,0.286],[0.571,0.286,0.464,0.25],[0.464,0.25,0.143,0.25]],"C":[[0.643,0.821,0.607,0.893],[0.607,0.893,0.536,0.964],[0.536,0.964,0.464,1.0],[0.464,1.0,0.321,1.0],[0.321,1.0,0.25,0.964],[0.25,0.964,0.179,0.893],[0.179,0.893,0.143,0.821],[0.143,0.821,0.107,0.714],[0.107,0.714,0.107,0.536],[0.107,0.536,0.143,0.429],[0.143,0.429,0.179,0.357],[0.179,0.357,0.25,0.286],[0.25,0.286,0.321,0.25],[0.321,0.25,0.464,0.25],[0.464,0.25,0.536,0.286],[0.536,0.286,0.607,0.357],[0.607,0.357,0.643,0.429]],"D":[[0.143,1.0,0.143,0.25],[0.143,1.0,0.393,1.0],[0.393,1.0,0.5,0.964],[0.5,0.964,0.571,0.893],[0.571,0.893,0.607,0.821],[0.607,0.821,0.643,0.714],[0.643,0.714,0.643,0.536],[0.643,0.536,0.607,0.429],[0.607,0.429,0.571,0.357],[0.571,0.357,0.5,0.286],[0.5,0.286,0.393,0.25],[0.393,0.25,0.143,0.25]],"E":[[0.143,1.0,0.143,0.25],[0.143,1.0,0.607,1.0],[0.143,0.643,0.429,0.643],[0.143,0.25,0.607,0.25]],"F":[[0.143,1.0,0.143,0.25],[0.143,1.0,0.607,1.0],[0.143,0.643,0.429,0.643]],"G":[[0.643,0.821,0.607,0.893],[0.607,0.893,0.536,0.964],[0.536,0.964,0.464,1.0],[0.464,1.0,0.321,1.0],[0.321,1.0,0.25,0.964],[0.25,0.964,0.179,0.893],[0.179,0.893,0.143,0.821],[0.143,0.821,0.107,0.714],[0.107,0.714,0.107,0.536],[0.107,0.536,0.143,0.429],[0.143,0.429,0.179,0.357],[0.179,0.357,0.25,0.286],[0.25,0.286,0.321,0.25],[0.321,0.25,0.464,0.25],[0.464,0.25,0.536,0.286],[0.536,0.286,0.607,0.357],[0.607,0.357,0.643,0.429],[0.643,0.429,0.643,0.536],[0.464,0.536,0.643,0.536]],"H":[[0.143,1.0,0.143,0.25],[0.643,1.0,0.643,0.25],[0.143,0.643,0.643,0.643]],"I":[[0.143,1.0,0.143,0.25]],"J":[[0.429,1.0,0.429,0.429],[0.429,0.429,0.393,0.321],[0.393,0.321,0.357,0.286],[0.357,0.286,0.286,0.25],[0.286,0.25,0.214,0.25],[0.214,0.25,0.143,0.286],[0.143,0.286,0.107,0.321],[0.107,0.321,0.071,0.429],[0.071,0.429,0.071,0.5]],"K":[[0.143,1.0,0.143,0.25],[0.643,1.0,0.143,0.5],[0.321,0.679,0.643,0.25]],"L":[[0.143,1.0,0.143,0.25],[0.143,0.25,0.571,0.25]],"M":[[0.143,1.0,0.143,0.25],[0.143,1.0,0.429,0.25],[0.714,1.0,0.429,0.25],[0.714,1.0,0.714,0.25]],"N":[[0.143,1.0,0.143,0.25],[0.143,1.0,0.643,0.25],[0.643,1.0,0.643,0.25]],"O":[[0.321,1.0,0.25,0.964],[0.25,0.964,0.179,0.893],[0.179,0.893,0.143,0.821],[0.143,0.821,0.107,0.714],[0.107,0.714,0.107,0.536],[0.107,0.536,0.143,0.429],[0.143,0.429,0.179,0.357],[0.179,0.357,0.25,0.286],[0.25,0.286,0.321,0.25],[0.321,0.25,0.464,0.25],[0.464,0.25,0.536,0.286],[0.536,0.286,0.607,0.357],[0.607,0.357,0.643,0.429],[0.643,0.429,0.679,0.536],[0.679,0.536,0.679,0.714],[0.679,0.714,0.643,0.821],[0.643,0.821,0.607,0.893],[0.607,0.893,0.536,0.964],[0.536,0.964,0.464,1.0],[0.464,1.0,0.321,1.0]],"P":[[0.143,1.0,0.143,0.25],[0.143,1.0,0.464,1.0],[0.464,1.0,0.571,0.964],[0.571,0.964,0.607,0.929],[0.607,0.929,0.643,0.857],[0.643,0.857,0.643,0.75],[0.643,0.75,0.607,0.679],[0.607,0.679,0.571,0.643],[0.571,0.643,0.464,0.607],[0.464,0.607,0.143,0.607]],"Q":[[0.321,1.0,0.25,0.964],[0.25,0.964,0.179,0.893],[0.179,0.893,0.143,0.821],[0.143,0.821,0.107,0.714],[0.107,0.714,0.107,0.536],[0.107,0.536,0.143,0.429],[0.143,0.429,0.179,0.357],[0.179,0.357,0.25,0.286],[0.25,0.286,0.321,0.25],[0.321,0.25,0.464,0.25],[0.464,0.25,0.536,0.286],[0.536,0.286,0.607,0.357],[0.607,0.357,0.643,0.429],[0.643,0.429,0.679,0.536],[0.679,0.536,0.679,0.714],[0.679,0.714,0.643,0.821],[0.643,0.821,0.607,0.893],[0.607,0.893,0.536,0.964],[0.536,0.964,0.464,1.0],[0.464,1.0,0.321,1.0],[0.429,0.393,0.643,0.179]],"R":[[0.143,1.0,0.143,0.25],[0.143,1.0,0.464,1.0],[0.464,1.0,0.571,0.964],[0.571,0.964,0.607,0.929],[0.607,0.929,0.643,0.857],[0.643,0.857,0.643,0.786],[0.643,0.786,0.607,0.714],[0.607,0.714,0.571,0.679],[0.571,0.679,0.464,0.643],[0.464,0.643,0.143,0.643],[0.393,0.643,0.643,0.25]],"S":[[0.607,0.893,0.536,0.964],[0.536,0.964,0.429,1.0],[0.429,1.0,0.286,1.0],[0.286,1.0,0.179,0.964],[0.179,0.964,0.107,0.893],[0.107,0.893,0.107,0.821],[0.107,0.821,0.143,0.75],[0.143,0.75,0.179,0.714],[0.179,0.714,0.25,0.679],[0.25,0.679,0.464,0.607],[0.464,0.607,0.536,0.571],[0.536,0.571,0.571,0.536],[0.571,0.536,0.607,0.464],[0.607,0.464,0.607,0.357],[0.607,0.357,0.536,0.286],[0.536,0.286,0.429,0.25],[0.429,0.25,0.286,0.25],[0.286,0.25,0.179,0.286],[0.179,0.286,0.107,0.357]],"T":[[0.286,1.0,0.286,0.25],[0.036,1.0,0.536,1.0]],"U":[[0.143,1.0,0.143,0.464],[0.143,0.464,0.179,0.357],[0.179,0.357,0.25,0.286],[0.25,0.286,0.357,0.25],[0.357,0.25,0.429,0.25],[0.429,0.25,0.536,0.286],[0.536,0.286,0.607,0.357],[0.607,0.357,0.643,0.464],[0.643,0.464,0.643,1.0]],"V":[[0.036,1.0,0.321,0.25],[0.607,1.0,0.321,0.25]],"W":[[0.071,1.0,0.25,0.25],[0.429,1.0,0.25,0.25],[0.429,1.0,0.607,0.25],[0.786,1.0,0.607,0.25]],"X":[[0.107,1.0,0.607,0.25],[0.607,1.0,0.107,0.25]],"Y":[[0.036,1.0,0.321,0.643],[0.321,0.643,0.321,0.25],[0.607,1.0,0.321,0.643]],"Z":[[0.607,1.0,0.107,0.25],[0.107,1.0,0.607,1.0],[0.107,0.25,0.607,0.25]],"[":[[0.143,1.143,0.143,0.0],[0.179,1.143,0.179,0.0],[0.143,1.143,0.393,1.143],[0.143,0.0,0.393,0.0]],"\\":[[0.0,1.0,0.5,0.143]],"]":[[0.321,1.143,0.321,0.0],[0.357,1.143,0.357,0.0],[0.107,1.143,0.357,1.143],[0.107,0.0,0.357,0.0]],"^":[[0.286,1.071,0.0,0.571],[0.286,1.071,0.571,0.571]],"_":[[0.0,0.0,0.643,0.0]],"`":[[0.179,0.821,0.107,0.75],[0.107,0.75,0.107,0.679],[0.107,0.679,0.143,0.643],[0.143,0.643,0.179,0.679],[0.179,0.679,0.143,0.714],[0.143,0.714,0.107,0.679]],"a":[[0.536,0.75,0.536,0.25],[0.536,0.643,0.464,0.714],[0.464,0.714,0.393,0.75],[0.393,0.75,0.286,0.75],[0.286,0.75,0.214,0.714],[0.214,0.714,0.143,0.643],[0.143,0.643,0.107,0.536],[0.107,0.536,0.107,0.464],[0.107,0.464,0.143,0.357],[0.143,0.357,0.214,0.286],[0.214,0.286,0.286,0.25],[0.286,0.25,0.393,0.25],[0.393,0.25,0.464,0.286],[0.464,0.286,0.536,0.357]],"b":[[0.143,1.0,0.143,0.25],[0.143,0.643,0.214,0.714],[0.214,0.714,0.286,0.75],[0.286,0.75,0.393,0.75],[0.393,0.75,0.464,0.714],[0.464,0.714,0.536,0.643],[0.536,0.643,0.571,0.536],[0.571,0.536,0.571,0.464],[0.571,0.464,0.536,0.357],[0.536,0.357,0.464,0.286],[0.464,0.286,0.393,0.25],[0.393,0.25,0.286,0.25],[0.286,0.25,0.214,0.286],[0.214,0.286,0.143,0.357]],"c":[[0.536,0.643,0.464,0.714],[0.464,0.714,0.393,0.75],[0.393,0.75,0.286,0.75],[0.286,0.75,0.214,0.714],[0.214,0.714,0.143,0.643],[0.143,0.643,0.107,0.536],[0.107,0.536,0.107,0.464],[0.107,0.464,0.143,0.357],[0.143,0.357,0.214,0.286],[0.214,0.286,0.286,0.25],[0.286,0.25,0.393,0.25],[0.393,0.25,0.464,0.286],[0.464,0.286,0.536,0.357]],"d":[[0.536,1.0,0.536,0.25],[0.536,0.643,0.464,0.714],[0.464,0.714,0.393,0.75],[0.393,0.75,0.286,0.75],[0.286,0.75,0.214,0.714],[0.214,0.714,0.143,0.643],[0.143,0.643,0.107,0.536],[0.107,0.536,0.107,0.464],[0.107,0.464,0.143,0.357],[0.143,0.357,0.214,0.286],[0.214,0.286,0.286,0.25],[0.286,0.25,0.393,0.25],[0.393,0.25,0.464,0.286],[0.464,0.286,0.536,0.357]],"e":[[0.107,0.536,0.536,0.536],[0.536,0.536,0.536,0.607],[0.536,0.607,0.5,0.679],[0.5,0.679,0.464,0.714],[0.464,0.714,0.393,0.75],[0.393,0.75,0.286,0.75],[0.286,0.75,0.214,0.714],[0.214,0.714,0.143,0.643],[0.143,0.643,0.107,0.536],[0.107,0.536,0.107,0.464],[0.107,0.464,0.143,0.357],[0.143,0.357,0.214,0.286],[0.214,0.286,0.286,0.25],[0.286,0.25,0.393,0.25],[0.393,0.25,0.464,0.286],[0.464,0.286,0.536,0.357]],"f":[[0.357,1.0,0.286,1.0],[0.286,1.0,0.214,0.964],[0.214,0.964,0.179,0.857],[0.179,0.857,0.179,0.25],[0.071,0.75,0.321,0.75]],"g":[[0.536,0.75,0.536,0.179],[0.536,0.179,0.5,0.071],[0.5,0.071,0.464,0.036],[0.464,0.036,0.393,0.0],[0.393,0.0,0.286,0.0],[0.286,0.0,0.214,0.036],[0.536,0.643,0.464,0.714],[0.464,0.714,0.393,0.75],[0.393,0.75,0.286,0.75],[0.286,0.75,0.214,0.714],[0.214,0.714,0.143,0.643],[0.143,0.643,0.107,0.536],[0.107,0.536,0.107,0.464],[0.107,0.464,0.143,0.357],[0.143,0.357,0.214,0.286],[0.214,0.286,0.286,0.25],[0.286,0.25,0.393,0.25],[0.393,0.25,0.464,0.286],[0.464,0.286,0.536,0.357]],"h":[[0.143,1.0,0.143,0.25],[0.143,0.607,0.25,0.714],[0.25,0.714,0.321,0.75],[0.321,0.75,0.429,0.75],[0.429,0.75,0.5,0.714],[0.5,0.714,0.536,0.607],[0.536,0.607,0.536,0.25]],"i":[[0.107,1.0,0.143,0.964],[0.143,0.964,0.179,1.0],[0.179,1.0,0.143,1.036],[0.143,1.036,0.107,1.0],[0.143,0.75,0.143,0.25]],"j":[[0.179,1.0,0.214,0.964],[0.214,0.964,0.25,1.0],[0.25,1.0,0.214,1.036],[0.214,1.036,0.179,1.0],[0.214,0.75,0.214,0.143],[0.214,0.143,0.179,0.036],[0.179,0.036,0.107,0.0],[0.107,0.0,0.036,0.0]],"k":[[0.143,1.0,0.143,0.25],[0.5,0.75,0.143,0.393],[0.286,0.536,0.536,0.25]],"l":[[0.143,1.0,0.143,0.25]],"m":[[0.143,0.75,0.143,0.25],[0.143,0.607,0.25,0.714],[0.25,0.714,0.321,0.75],[0.321,0.75,0.429,0.75],[0.429,0.75,0.5,0.714],[0.5,0.714,0.536,0.607],[0.536,0.607,0.536,0.25],[0.536,0.607,0.643,0.714],[0.643,0.714,0.714,0.75],[0.714,0.75,0.821,0.75],[0.821,0.75,0.893,0.714],[0.893,0.714,0.929,0.607],[0.929,0.607,0.929,0.25]],"n":[[0.143,0.75,0.143,0.25],[0.143,0.607,0.25,0.714],[0.25,0.714,0.321,0.75],[0.321,0.75,0.429,0.75],[0.429,0.75,0.5,0.714],[0.5,0.714,0.536,0.607],[0.536,0.607,0.536,0.25]],"o":[[0.286,0.75,0.214,0.714],[0.214,0.714,0.143,0.643],[0.143,0.643,0.107,0.536],[0.107,0.536,0.107,0.464],[0.107,0.464,0.143,0.357],[0.143,0.357,0.214,0.286],[0.214,0.286,0.286,0.25],[0.286,0.25,0.393,0.25],[0.393,0.25,0.464,0.286],[0.464,0.286,0.536,0.357],[0.536,0.357,0.571,0.464],[0.571,0.464,0.571,0.536],[0.571,0.536,0.536,0.643],[0.536,0.643,0.464,0.714],[0.464,0.714,0.393,0.75],[0.393,0.75,0.286,0.75]],"p":[[0.143,0.75,0.143,0.0],[0.143,0.643,0.214,0.714],[0.214,0.714,0.286,0.75],[0.286,0.75,0.393,0.75],[0.393,0.75,0.464,0.714],[0.464,0.714,0.536,0.643],[0.536,0.643,0.571,0.536],[0.571,0.536,0.571,0.464],[0.571,0.464,0.536,0.357],[0.536,0.357,0.464,0.286],[0.464,0.286,0.393,0.25],[0.393,0.25,0.286,0.25],[0.286,0.25,0.214,0.286],[0.214,0.286,0.143,0.357]],"q":[[0.536,0.75,0.536,0.0],[0.536,0.643,0.464,0.714],[0.464,0.714,0.393,0.75],[0.393,0.75,0.286,0.75],[0.286,0.75,0.214,0.714],[0.214,0.714,0.143,0.643],[0.143,0.643,0.107,0.536],[0.107,0.536,0.107,0.464],[0.107,0.464,0.143,0.357],[0.143,0.357,0.214,0.286],[0.214,0.286,0.286,0.25],[0.286,0.25,0.393,0.25],[0.393,0.25,0.464,0.286],[0.464,0.286,0.536,0.357]],"r":[[0.143,0.75,0.143,0.25],[0.143,0.536,0.179,0.643],[0.179,0.643,0.25,0.714],[0.25,0.714,0.321,0.75],[0.321,0.75,0.429,0.75]],"s":[[0.5,0.643,0.464,0.714],[0.464,0.714,0.357,0.75],[0.357,0.75,0.25,0.75],[0.25,0.75,0.143,0.714],[0.143,0.714,0.107,0.643],[0.107,0.643,0.143,0.571],[0.143,0.571,0.214,0.536],[0.214,0.536,0.393,0.5],[0.393,0.5,0.464,0.464],[0.464,0.464,0.5,0.393],[0.5,0.393,0.5,0.357],[0.5,0.357,0.464,0.286],[0.464,0.286,0.357,0.25],[0.357,0.25,0.25,0.25],[0.25,0.25,0.143,0.286],[0.143,0.286,0.107,0.357]],"t":[[0.179,1.0,0.179,0.393],[0.179,0.393,0.214,0.286],[0.214,0.286,0.286,0.25],[0.286,0.25,0.357,0.25],[0.071,0.75,0.321,0.75]],"u":[[0.143,0.75,0.143,0.393],[0.143,0.393,0.179,0.286],[0.179,0.286,0.25,0.25],[0.25,0.25,0.357,0.25],[0.357,0.25,0.429,0.286],[0.429,0.286,0.536,0.393],[0.536,0.75,0.536,0.25]],"v":[[0.071,0.75,0.286,0.25],[0.5,0.75,0.286,0.25]],"w":[[0.107,0.75,0.25,0.25],[0.393,0.75,0.25,0.25],[0.393,0.75,0.536,0.25],[0.679,0.75,0.536,0.25]],"x":[[0.107,0.75,0.5,0.25],[0.5,0.75,0.107,0.25]],"y":[[0.071,0.75,0.286,0.25],[0.5,0.75,0.286,0.25],[0.286,0.25,0.214,0.107],[0.214,0.107,0.143,0.036],[0.143,0.036,0.071,0.0],[0.071,0.0,0.036,0.0]],"z":[[0.5,0.75,0.107,0.25],[0.107,0.75,0.5,0.75],[0.107,0.25,0.5,0.25]],"{":[[0.321,1.143,0.25,1.107],[0.25,1.107,0.214,1.071],[0.214,1.071,0.179,1.0],[0.179,1.0,0.179,0.929],[0.179,0.929,0.214,0.857],[0.214,0.857,0.25,0.821],[0.25,0.821,0.286,0.75],[0.286,0.75,0.286,0.679],[0.286,0.679,0.214,0.607],[0.25,1.107,0.214,1.036],[0.214,1.036,0.214,0.964],[0.214,0.964,0.25,0.893],[0.25,0.893,0.286,0.857],[0.286,0.857,0.321,0.786],[0.321,0.786,0.321,0.714],[0.321,0.714,0.286,0.643],[0.286,0.643,0.143,0.571],[0.143,0.571,0.286,0.5],[0.286,0.5,0.321,0.429],[0.321,0.429,0.321,0.357],[0.321,0.357,0.286,0.286],[0.286,0.286,0.25,0.25],[0.25,0.25,0.214,0.179],[0.214,0.179,0.214,0.107],[0.214,0.107,0.25,0.036],[0.214,0.536,0.286,0.464],[0.286,0.464,0.286,0.393],[0.286,0.393,0.25,0.321],[0.25,0.321,0.214,0.286],[0.214,0.286,0.179,0.214],[0.179,0.214,0.179,0.143],[0.179,0.143,0.214,0.071],[0.214,0.071,0.25,0.036],[0.25,0.036,0.321,0.0]],"|":[[0.143,1.143,0.143,0.0]],"}":[[0.179,1.143,0.25,1.107],[0.25,1.107,0.286,1.071],[0.286,1.071,0.321,1.0],[0.321,1.0,0.321,0.929],[0.321,0.929,0.286,0.857],[0.286,0.857,0.25,0.821],[0.25,0.821,0.214,0.75],[0.214,0.75,0.214,0.679],[0.214,0.679,0.286,0.607],[0.25,1.107,0.286,1.036],[0.286,1.036,0.286,0.964],[0.286,0.964,0.25,0.893],[0.25,0.893,0.214,0.857],[0.214,0.857,0.179,0.786],[0.179,0.786,0.179,0.714],[0.179,0.714,0.214,0.643],[0.214,0.643,0.357,0.571],[0.357,0.571,0.214,0.5],[0.214,0.5,0.179,0.429],[0.179,0.429,0.179,0.357],[0.179,0.357,0.214,0.286],[0.214,0.286,0.25,0.25],[0.25,0.25,0.286,0.179],[0.286,0.179,0.286,0.107],[0.286,0.107,0.25,0.036],[0.286,0.536,0.214,0.464],[0.214,0.464,0.214,0.393],[0.214,0.393,0.25,0.321],[0.25,0.321,0.286,0.286],[0.286,0.286,0.321,0.214],[0.321,0.214,0.321,0.143],[0.321,0.143,0.286,0.071],[0.286,0.071,0.25,0.036],[0.25,0.036,0.179,0.0]],"~":[[0.107,0.464,0.107,0.536],[0.107,0.536,0.143,0.643],[0.143,0.643,0.214,0.679],[0.214,0.679,0.286,0.679],[0.286,0.679,0.357,0.643],[0.357,0.643,0.5,0.536],[0.5,0.536,0.571,0.5],[0.571,0.5,0.643,0.5],[0.643,0.5,0.714,0.536],[0.714,0.536,0.75,0.607],[0.107,0.536,0.143,0.607],[0.143,0.607,0.214,0.643],[0.214,0.643,0.286,0.643],[0.286,0.643,0.357,0.607],[0.357,0.607,0.5,0.5],[0.5,0.5,0.571,0.464],[0.571,0.464,0.643,0.464],[0.643,0.464,0.714,0.5],[0.714,0.5,0.75,0.607],[0.75,0.607,0.75,0.679]]},"a":{" ":0.571,"!":0.357,"\"":0.571,"#":0.75,"$":0.714,"%":0.857,"&":0.929,"'":0.357,"(":0.5,")":0.5,"*":0.571,"+":0.929,",":0.286,"-":0.929,".":0.286,"/":0.786,"0":0.714,"1":0.714,"2":0.714,"3":0.714,"4":0.714,"5":0.714,"6":0.714,"7":0.714,"8":0.714,"9":0.714,":":0.286,";":0.286,"<":0.857,"=":0.929,">":0.857,"?":0.643,"@":0.964,"A":0.643,"B":0.75,"C":0.75,"D":0.75,"E":0.679,"F":0.643,"G":0.75,"H":0.786,"I":0.286,"J":0.571,"K":0.75,"L":0.607,"M":0.857,"N":0.786,"O":0.786,"P":0.75,"Q":0.786,"R":0.75,"S":0.714,"T":0.571,"U":0.786,"V":0.643,"W":0.857,"X":0.714,"Y":0.643,"Z":0.714,"[":0.5,"\\":0.5,"]":0.5,"^":0.571,"_":0.643,"`":0.286,"a":0.679,"b":0.679,"c":0.643,"d":0.679,"e":0.643,"f":0.429,"g":0.679,"h":0.679,"i":0.286,"j":0.357,"k":0.607,"l":0.286,"m":1.071,"n":0.679,"o":0.679,"p":0.679,"q":0.679,"r":0.464,"s":0.607,"t":0.429,"u":0.679,"v":0.571,"w":0.786,"x":0.607,"y":0.571,"z":0.607,"{":0.5,"|":0.286,"}":0.5,"~":0.857}};
+const SAMPLE_DXF = "  0\nSECTION\n  2\nHEADER\n  9\n$ACADVER\n  1\nAC1024\n  9\n$ACADMAINTVER\n 70\n6\n  9\n$DWGCODEPAGE\n  3\nANSI_1252\n  9\n$LASTSAVEDBY\n  1\nezdxf\n  9\n$INSBASE\n 10\n0.0\n 20\n0.0\n 30\n0.0\n  9\n$EXTMIN\n 10\n1e+20\n 20\n1e+20\n 30\n1e+20\n  9\n$EXTMAX\n 10\n-1e+20\n 20\n-1e+20\n 30\n-1e+20\n  9\n$LIMMIN\n 10\n0.0\n 20\n0.0\n  9\n$LIMMAX\n 10\n420.0\n 20\n297.0\n  9\n$ORTHOMODE\n 70\n0\n  9\n$REGENMODE\n 70\n1\n  9\n$FILLMODE\n 70\n1\n  9\n$QTEXTMODE\n 70\n0\n  9\n$MIRRTEXT\n 70\n1\n  9\n$LTSCALE\n 40\n1.0\n  9\n$ATTMODE\n 70\n1\n  9\n$TEXTSIZE\n 40\n2.5\n  9\n$TRACEWID\n 40\n1.0\n  9\n$TEXTSTYLE\n  7\nStandard\n  9\n$CLAYER\n  8\n0\n  9\n$CELTYPE\n  6\nByLayer\n  9\n$CECOLOR\n 62\n256\n  9\n$CELTSCALE\n 40\n1.0\n  9\n$DISPSILH\n 70\n0\n  9\n$DIMSCALE\n 40\n1.0\n  9\n$DIMASZ\n 40\n2.5\n  9\n$DIMEXO\n 40\n0.625\n  9\n$DIMDLI\n 40\n3.75\n  9\n$DIMRND\n 40\n0.0\n  9\n$DIMDLE\n 40\n0.0\n  9\n$DIMEXE\n 40\n1.25\n  9\n$DIMTP\n 40\n0.0\n  9\n$DIMTM\n 40\n0.0\n  9\n$DIMTXT\n 40\n2.5\n  9\n$DIMCEN\n 40\n2.5\n  9\n$DIMTSZ\n 40\n0.0\n  9\n$DIMTOL\n 70\n0\n  9\n$DIMLIM\n 70\n0\n  9\n$DIMTIH\n 70\n0\n  9\n$DIMTOH\n 70\n0\n  9\n$DIMSE1\n 70\n0\n  9\n$DIMSE2\n 70\n0\n  9\n$DIMTAD\n 70\n1\n  9\n$DIMZIN\n 70\n8\n  9\n$DIMBLK\n  1\n\n  9\n$DIMASO\n 70\n1\n  9\n$DIMSHO\n 70\n1\n  9\n$DIMPOST\n  1\n\n  9\n$DIMAPOST\n  1\n\n  9\n$DIMALT\n 70\n0\n  9\n$DIMALTD\n 70\n3\n  9\n$DIMALTF\n 40\n0.03937007874\n  9\n$DIMLFAC\n 40\n1.0\n  9\n$DIMTOFL\n 70\n1\n  9\n$DIMTVP\n 40\n0.0\n  9\n$DIMTIX\n 70\n0\n  9\n$DIMSOXD\n 70\n0\n  9\n$DIMSAH\n 70\n0\n  9\n$DIMBLK1\n  1\n\n  9\n$DIMBLK2\n  1\n\n  9\n$DIMSTYLE\n  2\nISO-25\n  9\n$DIMCLRD\n 70\n0\n  9\n$DIMCLRE\n 70\n0\n  9\n$DIMCLRT\n 70\n0\n  9\n$DIMTFAC\n 40\n1.0\n  9\n$DIMGAP\n 40\n0.625\n  9\n$DIMJUST\n 70\n0\n  9\n$DIMSD1\n 70\n0\n  9\n$DIMSD2\n 70\n0\n  9\n$DIMTOLJ\n 70\n0\n  9\n$DIMTZIN\n 70\n8\n  9\n$DIMALTZ\n 70\n0\n  9\n$DIMALTTZ\n 70\n0\n  9\n$DIMUPT\n 70\n0\n  9\n$DIMDEC\n 70\n2\n  9\n$DIMTDEC\n 70\n2\n  9\n$DIMALTU\n 70\n2\n  9\n$DIMALTTD\n 70\n3\n  9\n$DIMTXSTY\n  7\nStandard\n  9\n$DIMAUNIT\n 70\n0\n  9\n$DIMADEC\n 70\n0\n  9\n$DIMALTRND\n 40\n0.0\n  9\n$DIMAZIN\n 70\n0\n  9\n$DIMDSEP\n 70\n44\n  9\n$DIMATFIT\n 70\n3\n  9\n$DIMFRAC\n 70\n0\n  9\n$DIMLDRBLK\n  1\n\n  9\n$DIMLUNIT\n 70\n2\n  9\n$DIMLWD\n 70\n-2\n  9\n$DIMLWE\n 70\n-2\n  9\n$DIMTMOVE\n 70\n0\n  9\n$DIMFXL\n 40\n1.0\n  9\n$DIMFXLON\n 70\n0\n  9\n$DIMJOGANG\n 40\n0.785398163397\n  9\n$DIMTFILL\n 70\n0\n  9\n$DIMTFILLCLR\n 70\n0\n  9\n$DIMARCSYM\n 70\n0\n  9\n$DIMLTYPE\n  6\n\n  9\n$DIMLTEX1\n  6\n\n  9\n$DIMLTEX2\n  6\n\n  9\n$DIMTXTDIRECTION\n 70\n0\n  9\n$LUNITS\n 70\n2\n  9\n$LUPREC\n 70\n4\n  9\n$SKETCHINC\n 40\n1.0\n  9\n$FILLETRAD\n 40\n10.0\n  9\n$AUNITS\n 70\n0\n  9\n$AUPREC\n 70\n2\n  9\n$MENU\n  1\n.\n  9\n$ELEVATION\n 40\n0.0\n  9\n$PELEVATION\n 40\n0.0\n  9\n$THICKNESS\n 40\n0.0\n  9\n$LIMCHECK\n 70\n0\n  9\n$CHAMFERA\n 40\n0.0\n  9\n$CHAMFERB\n 40\n0.0\n  9\n$CHAMFERC\n 40\n0.0\n  9\n$CHAMFERD\n 40\n0.0\n  9\n$SKPOLY\n 70\n0\n  9\n$TDCREATE\n 40\n2461307.483287037\n  9\n$TDUCREATE\n 40\n2458532.153996898\n  9\n$TDUPDATE\n 40\n2461307.483287037\n  9\n$TDUUPDATE\n 40\n2458532.1544311\n  9\n$TDINDWG\n 40\n0.0\n  9\n$TDUSRTIMER\n 40\n0.0\n  9\n$USRTIMER\n 70\n1\n  9\n$ANGBASE\n 50\n0.0\n  9\n$ANGDIR\n 70\n0\n  9\n$PDMODE\n 70\n0\n  9\n$PDSIZE\n 40\n0.0\n  9\n$PLINEWID\n 40\n0.0\n  9\n$SPLFRAME\n 70\n0\n  9\n$SPLINETYPE\n 70\n6\n  9\n$SPLINESEGS\n 70\n8\n  9\n$HANDSEED\n  5\n4D\n  9\n$SURFTAB1\n 70\n6\n  9\n$SURFTAB2\n 70\n6\n  9\n$SURFTYPE\n 70\n6\n  9\n$SURFU\n 70\n6\n  9\n$SURFV\n 70\n6\n  9\n$UCSBASE\n  2\n\n  9\n$UCSNAME\n  2\n\n  9\n$UCSORG\n 10\n0.0\n 20\n0.0\n 30\n0.0\n  9\n$UCSXDIR\n 10\n1.0\n 20\n0.0\n 30\n0.0\n  9\n$UCSYDIR\n 10\n0.0\n 20\n1.0\n 30\n0.0\n  9\n$UCSORTHOREF\n  2\n\n  9\n$UCSORTHOVIEW\n 70\n0\n  9\n$UCSORGTOP\n 10\n0.0\n 20\n0.0\n 30\n0.0\n  9\n$UCSORGBOTTOM\n 10\n0.0\n 20\n0.0\n 30\n0.0\n  9\n$UCSORGLEFT\n 10\n0.0\n 20\n0.0\n 30\n0.0\n  9\n$UCSORGRIGHT\n 10\n0.0\n 20\n0.0\n 30\n0.0\n  9\n$UCSORGFRONT\n 10\n0.0\n 20\n0.0\n 30\n0.0\n  9\n$UCSORGBACK\n 10\n0.0\n 20\n0.0\n 30\n0.0\n  9\n$PUCSBASE\n  2\n\n  9\n$PUCSNAME\n  2\n\n  9\n$PUCSORG\n 10\n0.0\n 20\n0.0\n 30\n0.0\n  9\n$PUCSXDIR\n 10\n1.0\n 20\n0.0\n 30\n0.0\n  9\n$PUCSYDIR\n 10\n0.0\n 20\n1.0\n 30\n0.0\n  9\n$PUCSORTHOREF\n  2\n\n  9\n$PUCSORTHOVIEW\n 70\n0\n  9\n$PUCSORGTOP\n 10\n0.0\n 20\n0.0\n 30\n0.0\n  9\n$PUCSORGBOTTOM\n 10\n0.0\n 20\n0.0\n 30\n0.0\n  9\n$PUCSORGLEFT\n 10\n0.0\n 20\n0.0\n 30\n0.0\n  9\n$PUCSORGRIGHT\n 10\n0.0\n 20\n0.0\n 30\n0.0\n  9\n$PUCSORGFRONT\n 10\n0.0\n 20\n0.0\n 30\n0.0\n  9\n$PUCSORGBACK\n 10\n0.0\n 20\n0.0\n 30\n0.0\n  9\n$USERI1\n 70\n0\n  9\n$USERI2\n 70\n0\n  9\n$USERI3\n 70\n0\n  9\n$USERI4\n 70\n0\n  9\n$USERI5\n 70\n0\n  9\n$USERR1\n 40\n0.0\n  9\n$USERR2\n 40\n0.0\n  9\n$USERR3\n 40\n0.0\n  9\n$USERR4\n 40\n0.0\n  9\n$USERR5\n 40\n0.0\n  9\n$WORLDVIEW\n 70\n1\n  9\n$SHADEDGE\n 70\n3\n  9\n$SHADEDIF\n 70\n70\n  9\n$TILEMODE\n 70\n1\n  9\n$MAXACTVP\n 70\n64\n  9\n$PINSBASE\n 10\n0.0\n 20\n0.0\n 30\n0.0\n  9\n$PLIMCHECK\n 70\n0\n  9\n$PEXTMIN\n 10\n1e+20\n 20\n1e+20\n 30\n1e+20\n  9\n$PEXTMAX\n 10\n-1e+20\n 20\n-1e+20\n 30\n-1e+20\n  9\n$PLIMMIN\n 10\n0.0\n 20\n0.0\n  9\n$PLIMMAX\n 10\n420.0\n 20\n297.0\n  9\n$UNITMODE\n 70\n0\n  9\n$VISRETAIN\n 70\n1\n  9\n$PLINEGEN\n 70\n0\n  9\n$PSLTSCALE\n 70\n1\n  9\n$TREEDEPTH\n 70\n3020\n  9\n$CMLSTYLE\n  2\nStandard\n  9\n$CMLJUST\n 70\n0\n  9\n$CMLSCALE\n 40\n20.0\n  9\n$PROXYGRAPHICS\n 70\n1\n  9\n$MEASUREMENT\n 70\n1\n  9\n$CELWEIGHT\n370\n-1\n  9\n$ENDCAPS\n280\n0\n  9\n$JOINSTYLE\n280\n0\n  9\n$LWDISPLAY\n290\n0\n  9\n$INSUNITS\n 70\n4\n  9\n$HYPERLINKBASE\n  1\n\n  9\n$STYLESHEET\n  1\n\n  9\n$XEDIT\n290\n1\n  9\n$CEPSNTYPE\n380\n0\n  9\n$PSTYLEMODE\n290\n1\n  9\n$FINGERPRINTGUID\n  2\n{9C86C57E-26A9-49D6-936F-EA3F23ABBE5E}\n  9\n$VERSIONGUID\n  2\n{6EBD1EFF-16A6-4582-9331-97D5F30C347E}\n  9\n$EXTNAMES\n290\n1\n  9\n$PSVPSCALE\n 40\n0.0\n  9\n$OLESTARTUP\n290\n0\n  9\n$SORTENTS\n280\n127\n  9\n$INDEXCTL\n280\n0\n  9\n$HIDETEXT\n280\n1\n  9\n$XCLIPFRAME\n280\n1\n  9\n$HALOGAP\n280\n0\n  9\n$OBSCOLOR\n 70\n257\n  9\n$OBSLTYPE\n280\n0\n  9\n$INTERSECTIONDISPLAY\n280\n0\n  9\n$INTERSECTIONCOLOR\n 70\n257\n  9\n$DIMASSOC\n280\n2\n  9\n$PROJECTNAME\n  1\n\n  9\n$CAMERADISPLAY\n290\n0\n  9\n$LENSLENGTH\n 40\n50.0\n  9\n$CAMERAHEIGHT\n 40\n0.0\n  9\n$STEPSPERSEC\n 40\n24.0\n  9\n$STEPSIZE\n 40\n100.0\n  9\n$3DDWFPREC\n 40\n2.0\n  9\n$PSOLWIDTH\n 40\n0.005\n  9\n$PSOLHEIGHT\n 40\n0.08\n  9\n$LOFTANG1\n 40\n1.570796326795\n  9\n$LOFTANG2\n 40\n1.570796326795\n  9\n$LOFTMAG1\n 40\n0.0\n  9\n$LOFTMAG2\n 40\n0.0\n  9\n$LOFTPARAM\n 70\n7\n  9\n$LOFTNORMALS\n280\n1\n  9\n$LATITUDE\n 40\n37.795\n  9\n$LONGITUDE\n 40\n-122.394\n  9\n$NORTHDIRECTION\n 40\n0.0\n  9\n$TIMEZONE\n 70\n-8000\n  9\n$LIGHTGLYPHDISPLAY\n280\n1\n  9\n$TILEMODELIGHTSYNCH\n280\n1\n  9\n$CMATERIAL\n347\n20\n  9\n$SOLIDHIST\n280\n0\n  9\n$SHOWHIST\n280\n1\n  9\n$DWFFRAME\n280\n2\n  9\n$DGNFRAME\n280\n2\n  9\n$REALWORLDSCALE\n290\n1\n  9\n$INTERFERECOLOR\n 62\n256\n  9\n$CSHADOW\n280\n0\n  9\n$SHADOWPLANELOCATION\n 40\n0.0\n  0\nENDSEC\n  0\nSECTION\n  2\nCLASSES\n  0\nCLASS\n  1\nACDBDICTIONARYWDFLT\n  2\nAcDbDictionaryWithDefault\n  3\nObjectDBX Classes\n 90\n0\n 91\n0\n280\n0\n281\n0\n  0\nCLASS\n  1\nSUN\n  2\nAcDbSun\n  3\nSCENEOE\n 90\n1153\n 91\n0\n280\n0\n281\n0\n  0\nCLASS\n  1\nVISUALSTYLE\n  2\nAcDbVisualStyle\n  3\nObjectDBX Classes\n 90\n4095\n 91\n0\n280\n0\n281\n0\n  0\nCLASS\n  1\nMATERIAL\n  2\nAcDbMaterial\n  3\nObjectDBX Classes\n 90\n1153\n 91\n0\n280\n0\n281\n0\n  0\nCLASS\n  1\nSCALE\n  2\nAcDbScale\n  3\nObjectDBX Classes\n 90\n1153\n 91\n0\n280\n0\n281\n0\n  0\nCLASS\n  1\nTABLESTYLE\n  2\nAcDbTableStyle\n  3\nObjectDBX Classes\n 90\n4095\n 91\n0\n280\n0\n281\n0\n  0\nCLASS\n  1\nMLEADERSTYLE\n  2\nAcDbMLeaderStyle\n  3\nACDB_MLEADERSTYLE_CLASS\n 90\n4095\n 91\n0\n280\n0\n281\n0\n  0\nCLASS\n  1\nDICTIONARYVAR\n  2\nAcDbDictionaryVar\n  3\nObjectDBX Classes\n 90\n0\n 91\n0\n280\n0\n281\n0\n  0\nCLASS\n  1\nCELLSTYLEMAP\n  2\nAcDbCellStyleMap\n  3\nObjectDBX Classes\n 90\n1152\n 91\n0\n280\n0\n281\n0\n  0\nCLASS\n  1\nMENTALRAYRENDERSETTINGS\n  2\nAcDbMentalRayRenderSettings\n  3\nSCENEOE\n 90\n1024\n 91\n0\n280\n0\n281\n0\n  0\nCLASS\n  1\nACDBDETAILVIEWSTYLE\n  2\nAcDbDetailViewStyle\n  3\nObjectDBX Classes\n 90\n1025\n 91\n0\n280\n0\n281\n0\n  0\nCLASS\n  1\nACDBSECTIONVIEWSTYLE\n  2\nAcDbSectionViewStyle\n  3\nObjectDBX Classes\n 90\n1025\n 91\n0\n280\n0\n281\n0\n  0\nCLASS\n  1\nRASTERVARIABLES\n  2\nAcDbRasterVariables\n  3\nISM\n 90\n0\n 91\n0\n280\n0\n281\n0\n  0\nCLASS\n  1\nLAYOUT\n  2\nAcDbLayout\n  3\nObjectDBX Classes\n 90\n0\n 91\n0\n280\n0\n281\n0\n  0\nCLASS\n  1\nACDBPLACEHOLDER\n  2\nAcDbPlaceHolder\n  3\nObjectDBX Classes\n 90\n0\n 91\n0\n280\n0\n281\n0\n  0\nENDSEC\n  0\nSECTION\n  2\nTABLES\n  0\nTABLE\n  2\nVPORT\n  5\n8\n330\n0\n100\nAcDbSymbolTable\n 70\n1\n  0\nVPORT\n  5\n23\n330\n8\n100\nAcDbSymbolTableRecord\n100\nAcDbViewportTableRecord\n  2\n*Active\n 70\n0\n 10\n0.0\n 20\n0.0\n 11\n1.0\n 21\n1.0\n 12\n0.0\n 22\n0.0\n 13\n0.0\n 23\n0.0\n 14\n0.5\n 24\n0.5\n 15\n0.5\n 25\n0.5\n 16\n0.0\n 26\n0.0\n 36\n1.0\n 17\n0.0\n 27\n0.0\n 37\n0.0\n 40\n1000.0\n 41\n1.34\n 42\n50.0\n 43\n0.0\n 44\n0.0\n 50\n0.0\n 51\n0.0\n 71\n0\n 72\n1000\n 73\n1\n 74\n3\n 75\n0\n 76\n0\n 77\n0\n 78\n0\n281\n0\n 65\n0\n146\n0.0\n  0\nENDTAB\n  0\nTABLE\n  2\nLTYPE\n  5\n2\n330\n0\n100\nAcDbSymbolTable\n 70\n3\n  0\nLTYPE\n  5\n24\n330\n2\n100\nAcDbSymbolTableRecord\n100\nAcDbLinetypeTableRecord\n  2\nByBlock\n 70\n0\n  3\n\n 72\n65\n 73\n0\n 40\n0.0\n  0\nLTYPE\n  5\n25\n330\n2\n100\nAcDbSymbolTableRecord\n100\nAcDbLinetypeTableRecord\n  2\nByLayer\n 70\n0\n  3\n\n 72\n65\n 73\n0\n 40\n0.0\n  0\nLTYPE\n  5\n26\n330\n2\n100\nAcDbSymbolTableRecord\n100\nAcDbLinetypeTableRecord\n  2\nContinuous\n 70\n0\n  3\n\n 72\n65\n 73\n0\n 40\n0.0\n  0\nENDTAB\n  0\nTABLE\n  2\nLAYER\n  5\n1\n330\n0\n100\nAcDbSymbolTable\n 70\n2\n  0\nLAYER\n  5\n27\n330\n1\n100\nAcDbSymbolTableRecord\n100\nAcDbLayerTableRecord\n  2\n0\n 70\n0\n 62\n7\n  6\nContinuous\n370\n-3\n390\n13\n347\n21\n  0\nLAYER\n  5\n28\n330\n1\n100\nAcDbSymbolTableRecord\n100\nAcDbLayerTableRecord\n  2\nDefpoints\n 70\n0\n 62\n7\n  6\nContinuous\n290\n0\n370\n-3\n390\n13\n347\n21\n  0\nENDTAB\n  0\nTABLE\n  2\nSTYLE\n  5\n5\n330\n0\n100\nAcDbSymbolTable\n 70\n1\n  0\nSTYLE\n  5\n29\n330\n5\n100\nAcDbSymbolTableRecord\n100\nAcDbTextStyleTableRecord\n  2\nStandard\n 70\n0\n 40\n0.0\n 41\n1.0\n 50\n0.0\n 71\n0\n 42\n2.5\n  3\ntxt\n  4\n\n  0\nENDTAB\n  0\nTABLE\n  2\nVIEW\n  5\n7\n330\n0\n100\nAcDbSymbolTable\n 70\n0\n  0\nENDTAB\n  0\nTABLE\n  2\nUCS\n  5\n6\n330\n0\n100\nAcDbSymbolTable\n 70\n0\n  0\nENDTAB\n  0\nTABLE\n  2\nAPPID\n  5\n3\n330\n0\n100\nAcDbSymbolTable\n 70\n3\n  0\nAPPID\n  5\n2A\n330\n3\n100\nAcDbSymbolTableRecord\n100\nAcDbRegAppTableRecord\n  2\nACAD\n 70\n0\n  0\nAPPID\n  5\n4A\n330\n3\n100\nAcDbSymbolTableRecord\n100\nAcDbRegAppTableRecord\n  2\nHATCHBACKGROUNDCOLOR\n 70\n0\n  0\nAPPID\n  5\n4B\n330\n3\n100\nAcDbSymbolTableRecord\n100\nAcDbRegAppTableRecord\n  2\nEZDXF\n 70\n0\n  0\nENDTAB\n  0\nTABLE\n  2\nDIMSTYLE\n  5\n4\n330\n0\n100\nAcDbSymbolTable\n 70\n1\n100\nAcDbDimStyleTable\n  0\nDIMSTYLE\n105\n2B\n330\n4\n100\nAcDbSymbolTableRecord\n100\nAcDbDimStyleTableRecord\n  2\nStandard\n 70\n0\n 40\n1.0\n 41\n2.5\n 42\n0.625\n 43\n3.75\n 44\n1.25\n 45\n0.0\n 46\n0.0\n 47\n0.0\n 48\n0.0\n 49\n2.5\n140\n2.5\n141\n2.5\n142\n0.0\n143\n0.03937007874\n144\n1.0\n145\n0.0\n146\n1.0\n147\n0.625\n148\n0.0\n 69\n0\n 70\n0\n 71\n0\n 72\n0\n 73\n0\n 74\n0\n 75\n0\n 76\n0\n 77\n1\n 78\n8\n 79\n3\n170\n0\n171\n3\n172\n1\n173\n0\n174\n0\n175\n0\n176\n0\n177\n0\n178\n0\n179\n2\n271\n2\n272\n2\n273\n2\n274\n3\n275\n0\n276\n0\n277\n2\n278\n44\n279\n0\n280\n0\n281\n0\n282\n0\n283\n0\n284\n8\n285\n0\n286\n0\n288\n0\n289\n3\n290\n0\n371\n-2\n372\n-2\n  0\nENDTAB\n  0\nTABLE\n  2\nBLOCK_RECORD\n  5\n9\n330\n0\n100\nAcDbSymbolTable\n 70\n2\n  0\nBLOCK_RECORD\n  5\n17\n330\n9\n100\nAcDbSymbolTableRecord\n100\nAcDbBlockTableRecord\n  2\n*Model_Space\n340\n1A\n 70\n0\n280\n1\n281\n0\n  0\nBLOCK_RECORD\n  5\n1B\n330\n9\n100\nAcDbSymbolTableRecord\n100\nAcDbBlockTableRecord\n  2\n*Paper_Space\n340\n1E\n 70\n0\n280\n1\n281\n0\n  0\nENDTAB\n  0\nENDSEC\n  0\nSECTION\n  2\nBLOCKS\n  0\nBLOCK\n  5\n18\n330\n17\n100\nAcDbEntity\n  8\n0\n100\nAcDbBlockBegin\n  2\n*Model_Space\n 70\n0\n 10\n0.0\n 20\n0.0\n 30\n0.0\n  3\n*Model_Space\n  1\n\n  0\nENDBLK\n  5\n19\n330\n17\n100\nAcDbEntity\n  8\n0\n100\nAcDbBlockEnd\n  0\nBLOCK\n  5\n1C\n330\n1B\n100\nAcDbEntity\n  8\n0\n100\nAcDbBlockBegin\n  2\n*Paper_Space\n 70\n0\n 10\n0.0\n 20\n0.0\n 30\n0.0\n  3\n*Paper_Space\n  1\n\n  0\nENDBLK\n  5\n1D\n330\n1B\n100\nAcDbEntity\n  8\n0\n100\nAcDbBlockEnd\n  0\nENDSEC\n  0\nSECTION\n  2\nENTITIES\n  0\nLWPOLYLINE\n  5\n2F\n330\n17\n100\nAcDbEntity\n  8\n0\n100\nAcDbPolyline\n 90\n12\n 70\n1\n 10\n640.0\n 20\n0.0\n 10\n489.72\n 20\n0.0\n 10\n481.8\n 20\n165.56\n 10\n540.12\n 20\n174.97\n 10\n560.11\n 20\n177.96\n 10\n580.1\n 20\n180.66\n 10\n590.09\n 20\n181.87\n 10\n600.08\n 20\n182.98\n 10\n610.07\n 20\n183.97\n 10\n620.06\n 20\n184.84\n 10\n630.05\n 20\n185.59\n 10\n640.0\n 20\n186.19\n  0\nLWPOLYLINE\n  5\n30\n330\n17\n100\nAcDbEntity\n  8\n0\n100\nAcDbPolyline\n 90\n28\n 70\n1\n 10\n640.0\n 20\n187.8\n 10\n629.94\n 20\n187.18\n 10\n619.93\n 20\n186.44\n 10\n609.92\n 20\n185.56\n 10\n599.91\n 20\n184.57\n 10\n589.91\n 20\n183.46\n 10\n569.9\n 20\n180.94\n 10\n559.88\n 20\n179.54\n 10\n539.88\n 20\n176.55\n 10\n479.87\n 20\n166.87\n 10\n466.3\n 20\n164.74\n 10\n456.35\n 20\n346.35\n 10\n470.02\n 20\n346.91\n 10\n480.01\n 20\n347.13\n 10\n490.0\n 20\n347.2\n 10\n499.99\n 20\n347.12\n 10\n509.98\n 20\n346.9\n 10\n519.96\n 20\n346.53\n 10\n529.95\n 20\n346.02\n 10\n539.94\n 20\n345.37\n 10\n549.93\n 20\n344.59\n 10\n559.92\n 20\n343.67\n 10\n569.91\n 20\n342.64\n 10\n579.91\n 20\n341.5\n 10\n589.9\n 20\n340.26\n 10\n609.89\n 20\n337.51\n 10\n619.88\n 20\n336.03\n 10\n640.0\n 20\n332.88\n  0\nLWPOLYLINE\n  5\n31\n330\n17\n100\nAcDbEntity\n  8\n0\n100\nAcDbPolyline\n 90\n15\n 70\n1\n 10\n640.0\n 20\n334.5\n 10\n620.12\n 20\n337.61\n 10\n600.11\n 20\n340.51\n 10\n580.09\n 20\n343.09\n 10\n570.09\n 20\n344.23\n 10\n560.99\n 20\n345.17\n 10\n556.86\n 20\n657.1\n 10\n569.91\n 20\n655.6\n 10\n579.92\n 20\n654.58\n 10\n589.93\n 20\n653.69\n 10\n599.94\n 20\n652.92\n 10\n609.95\n 20\n652.29\n 10\n619.97\n 20\n651.8\n 10\n629.98\n 20\n651.45\n 10\n640.0\n 20\n651.25\n  0\nLWPOLYLINE\n  5\n32\n330\n17\n100\nAcDbEntity\n  8\n0\n100\nAcDbPolyline\n 90\n25\n 70\n1\n 10\n640.0\n 20\n652.85\n 10\n630.02\n 20\n653.05\n 10\n620.03\n 20\n653.4\n 10\n610.04\n 20\n653.89\n 10\n600.06\n 20\n654.52\n 10\n590.07\n 20\n655.28\n 10\n580.08\n 20\n656.18\n 10\n570.09\n 20\n657.19\n 10\n560.09\n 20\n658.31\n 10\n540.11\n 20\n660.86\n 10\n520.12\n 20\n663.74\n 10\n501.57\n 20\n666.62\n 10\n468.19\n 20\n811.24\n 10\n480.03\n 20\n811.45\n 10\n490.04\n 20\n811.8\n 10\n500.05\n 20\n812.29\n 10\n510.06\n 20\n812.92\n 10\n520.06\n 20\n813.69\n 10\n530.08\n 20\n814.58\n 10\n540.09\n 20\n815.6\n 10\n550.1\n 20\n816.72\n 10\n560.1\n 20\n817.95\n 10\n580.12\n 20\n820.68\n 10\n600.12\n 20\n823.69\n 10\n640.0\n 20\n830.12\n  0\nLWPOLYLINE\n  5\n33\n330\n17\n100\nAcDbEntity\n  8\n0\n100\nAcDbPolyline\n 90\n13\n 70\n1\n 10\n640.0\n 20\n1000.0\n 10\n640.0\n 20\n831.74\n 10\n609.87\n 20\n826.85\n 10\n589.88\n 20\n823.74\n 10\n569.89\n 20\n820.86\n 10\n549.91\n 20\n818.31\n 10\n539.91\n 20\n817.19\n 10\n529.92\n 20\n816.17\n 10\n519.93\n 20\n815.28\n 10\n509.94\n 20\n814.52\n 10\n499.96\n 20\n813.89\n 10\n486.91\n 20\n813.29\n 10\n511.39\n 20\n1000.0\n  0\nLWPOLYLINE\n  5\n34\n330\n17\n100\nAcDbEntity\n  8\n0\n100\nAcDbPolyline\n 90\n18\n 70\n1\n 10\n509.78\n 20\n1000.0\n 10\n485.29\n 20\n813.24\n 10\n479.98\n 20\n813.05\n 10\n469.99\n 20\n812.85\n 10\n460.0\n 20\n812.8\n 10\n450.01\n 20\n812.9\n 10\n440.03\n 20\n813.14\n 10\n430.04\n 20\n813.53\n 10\n420.05\n 20\n814.07\n 10\n410.06\n 20\n814.74\n 10\n400.07\n 20\n815.54\n 10\n390.08\n 20\n816.47\n 10\n380.09\n 20\n817.52\n 10\n360.1\n 20\n819.93\n 10\n350.11\n 20\n821.28\n 10\n330.12\n 20\n824.19\n 10\n299.63\n 20\n829.03\n 10\n289.84\n 20\n1000.0\n  0\nLWPOLYLINE\n  5\n35\n330\n17\n100\nAcDbEntity\n  8\n0\n100\nAcDbPolyline\n 90\n12\n 70\n1\n 10\n288.24\n 20\n1000.0\n 10\n298.02\n 20\n829.29\n 10\n270.13\n 20\n833.84\n 10\n250.12\n 20\n837.0\n 10\n230.11\n 20\n839.95\n 10\n220.1\n 20\n841.32\n 10\n200.09\n 20\n843.79\n 10\n190.08\n 20\n844.87\n 10\n180.08\n 20\n845.83\n 10\n170.07\n 20\n846.67\n 10\n158.89\n 20\n847.44\n 10\n139.5\n 20\n1000.0\n  0\nLWPOLYLINE\n  5\n36\n330\n17\n100\nAcDbEntity\n  8\n0\n100\nAcDbPolyline\n 90\n18\n 70\n1\n 10\n0.0\n 20\n1000.0\n 10\n137.88\n 20\n1000.0\n 10\n157.26\n 20\n847.53\n 10\n150.03\n 20\n847.94\n 10\n140.02\n 20\n848.37\n 10\n130.01\n 20\n848.65\n 10\n120.0\n 20\n848.79\n 10\n109.99\n 20\n848.77\n 10\n99.99\n 20\n848.61\n 10\n89.98\n 20\n848.3\n 10\n79.96\n 20\n847.85\n 10\n69.95\n 20\n847.25\n 10\n59.94\n 20\n846.52\n 10\n49.93\n 20\n845.66\n 10\n39.92\n 20\n844.67\n 10\n29.91\n 20\n843.58\n 10\n19.9\n 20\n842.37\n 10\n0.0\n 20\n839.7\n  0\nLWPOLYLINE\n  5\n37\n330\n17\n100\nAcDbEntity\n  8\n0\n100\nAcDbPolyline\n 90\n27\n 70\n1\n 10\n0.0\n 20\n838.09\n 10\n20.1\n 20\n840.78\n 10\n30.09\n 20\n841.99\n 10\n40.08\n 20\n843.08\n 10\n50.07\n 20\n844.07\n 10\n60.06\n 20\n844.92\n 10\n70.05\n 20\n845.65\n 10\n80.04\n 20\n846.25\n 10\n90.03\n 20\n846.7\n 10\n100.02\n 20\n847.01\n 10\n110.01\n 20\n847.17\n 10\n120.0\n 20\n847.19\n 10\n129.98\n 20\n847.05\n 10\n139.97\n 20\n846.77\n 10\n149.96\n 20\n846.34\n 10\n159.95\n 20\n845.78\n 10\n169.94\n 20\n845.07\n 10\n183.9\n 20\n843.85\n 10\n163.58\n 20\n676.19\n 10\n99.88\n 20\n665.92\n 10\n79.88\n 20\n662.87\n 10\n59.9\n 20\n660.08\n 10\n39.91\n 20\n657.64\n 10\n29.92\n 20\n656.58\n 10\n19.93\n 20\n655.64\n 10\n9.94\n 20\n654.82\n 10\n0.0\n 20\n654.14\n  0\nLWPOLYLINE\n  5\n38\n330\n17\n100\nAcDbEntity\n  8\n0\n100\nAcDbPolyline\n 90\n13\n 70\n1\n 10\n0.0\n 20\n652.53\n 10\n10.05\n 20\n653.22\n 10\n20.07\n 20\n654.04\n 10\n30.08\n 20\n654.99\n 10\n40.08\n 20\n656.05\n 10\n60.11\n 20\n658.49\n 10\n70.11\n 20\n659.85\n 10\n83.7\n 20\n661.82\n 10\n58.89\n 20\n317.98\n 10\n40.11\n 20\n320.3\n 10\n30.11\n 20\n321.67\n 10\n20.12\n 20\n323.12\n 10\n0.0\n 20\n326.21\n  0\nLWPOLYLINE\n  5\n39\n330\n17\n100\nAcDbEntity\n  8\n0\n100\nAcDbPolyline\n 90\n23\n 70\n1\n 10\n0.0\n 20\n324.59\n 10\n19.89\n 20\n321.54\n 10\n39.9\n 20\n318.72\n 10\n59.91\n 20\n316.24\n 10\n69.91\n 20\n315.16\n 10\n79.92\n 20\n314.2\n 10\n89.93\n 20\n313.36\n 10\n99.94\n 20\n312.65\n 10\n109.97\n 20\n312.07\n 10\n119.97\n 20\n311.64\n 10\n129.98\n 20\n311.35\n 10\n143.46\n 20\n311.22\n 10\n132.39\n 20\n175.05\n 10\n110.12\n 20\n178.48\n 10\n90.11\n 20\n181.3\n 10\n70.09\n 20\n183.77\n 10\n60.09\n 20\n184.85\n 10\n50.08\n 20\n185.82\n 10\n40.07\n 20\n186.66\n 10\n30.05\n 20\n187.36\n 10\n20.05\n 20\n187.94\n 10\n10.03\n 20\n188.36\n 10\n0.0\n 20\n188.65\n  0\nLWPOLYLINE\n  5\n3A\n330\n17\n100\nAcDbEntity\n  8\n0\n100\nAcDbPolyline\n 90\n13\n 70\n1\n 10\n0.0\n 20\n0.0\n 10\n0.0\n 20\n187.05\n 10\n9.97\n 20\n186.77\n 10\n19.96\n 20\n186.34\n 10\n29.95\n 20\n185.77\n 10\n39.94\n 20\n185.06\n 10\n49.93\n 20\n184.22\n 10\n59.92\n 20\n183.26\n 10\n69.91\n 20\n182.18\n 10\n89.89\n 20\n179.72\n 10\n109.88\n 20\n176.9\n 10\n122.06\n 20\n175.05\n 10\n135.71\n 20\n0.0\n  0\nLWPOLYLINE\n  5\n3B\n330\n17\n100\nAcDbEntity\n  8\n0\n100\nAcDbPolyline\n 90\n11\n 70\n1\n 10\n137.32\n 20\n0.0\n 10\n123.68\n 20\n174.8\n 10\n189.88\n 20\n164.14\n 10\n209.89\n 20\n161.1\n 10\n229.89\n 20\n158.32\n 10\n249.91\n 20\n155.91\n 10\n259.93\n 20\n154.86\n 10\n269.93\n 20\n153.93\n 10\n279.94\n 20\n153.13\n 10\n293.04\n 20\n152.29\n 10\n317.21\n 20\n0.0\n  0\nLWPOLYLINE\n  5\n3C\n330\n17\n100\nAcDbEntity\n  8\n0\n100\nAcDbPolyline\n 90\n19\n 70\n1\n 10\n318.83\n 20\n0.0\n 10\n294.68\n 20\n152.21\n 10\n309.97\n 20\n151.54\n 10\n319.98\n 20\n151.3\n 10\n329.99\n 20\n151.2\n 10\n340.0\n 20\n151.26\n 10\n350.02\n 20\n151.46\n 10\n360.03\n 20\n151.81\n 10\n370.05\n 20\n152.3\n 10\n380.06\n 20\n152.93\n 10\n390.07\n 20\n153.7\n 10\n400.08\n 20\n154.6\n 10\n410.09\n 20\n155.61\n 10\n420.1\n 20\n156.74\n 10\n430.1\n 20\n157.97\n 10\n450.12\n 20\n160.7\n 10\n460.12\n 20\n162.18\n 10\n480.21\n 20\n165.3\n 10\n488.12\n 20\n0.0\n  0\nLWPOLYLINE\n  5\n3D\n330\n17\n100\nAcDbEntity\n  8\n0\n100\nAcDbPolyline\n 90\n27\n 70\n1\n 10\n311.04\n 20\n328.19\n 10\n340.13\n 20\n332.92\n 10\n360.12\n 20\n336.04\n 10\n380.11\n 20\n338.94\n 10\n390.1\n 20\n340.27\n 10\n400.09\n 20\n341.52\n 10\n410.09\n 20\n342.66\n 10\n420.08\n 20\n343.69\n 10\n430.07\n 20\n344.6\n 10\n440.06\n 20\n345.38\n 10\n454.76\n 20\n346.27\n 10\n464.71\n 20\n164.5\n 10\n449.89\n 20\n162.28\n 10\n439.89\n 20\n160.88\n 10\n419.91\n 20\n158.33\n 10\n409.91\n 20\n157.2\n 10\n399.92\n 20\n156.19\n 10\n389.93\n 20\n155.29\n 10\n379.94\n 20\n154.53\n 10\n369.96\n 20\n153.9\n 10\n359.97\n 20\n153.41\n 10\n349.98\n 20\n153.06\n 10\n339.99\n 20\n152.86\n 10\n330.0\n 20\n152.8\n 10\n320.01\n 20\n152.9\n 10\n310.03\n 20\n153.14\n 10\n300.34\n 20\n153.51\n  0\nLWPOLYLINE\n  5\n3E\n330\n17\n100\nAcDbEntity\n  8\n0\n100\nAcDbPolyline\n 90\n23\n 70\n1\n 10\n298.74\n 20\n153.59\n 10\n290.05\n 20\n154.06\n 10\n280.06\n 20\n154.72\n 10\n270.07\n 20\n155.53\n 10\n260.08\n 20\n156.45\n 10\n250.09\n 20\n157.5\n 10\n230.1\n 20\n159.91\n 10\n210.12\n 20\n162.68\n 10\n190.12\n 20\n165.72\n 10\n133.97\n 20\n174.8\n 10\n145.07\n 20\n311.22\n 10\n160.02\n 20\n311.38\n 10\n170.04\n 20\n311.69\n 10\n180.05\n 20\n312.14\n 10\n190.06\n 20\n312.73\n 10\n200.06\n 20\n313.46\n 10\n210.07\n 20\n314.31\n 10\n220.08\n 20\n315.29\n 10\n230.09\n 20\n316.39\n 10\n240.1\n 20\n317.59\n 10\n260.11\n 20\n320.27\n 10\n280.12\n 20\n323.25\n 10\n309.42\n 20\n327.93\n  0\nLWPOLYLINE\n  5\n3F\n330\n17\n100\nAcDbEntity\n  8\n0\n100\nAcDbPolyline\n 90\n21\n 70\n1\n 10\n185.49\n 20\n843.7\n 10\n199.91\n 20\n842.2\n 10\n209.9\n 20\n841.02\n 10\n219.89\n 20\n839.74\n 10\n239.88\n 20\n836.92\n 10\n259.88\n 20\n833.86\n 10\n312.94\n 20\n825.26\n 10\n319.36\n 20\n688.6\n 10\n310.0\n 20\n688.76\n 10\n300.0\n 20\n688.79\n 10\n289.98\n 20\n688.68\n 10\n279.97\n 20\n688.41\n 10\n269.97\n 20\n688.0\n 10\n259.94\n 20\n687.44\n 10\n249.93\n 20\n686.75\n 10\n239.92\n 20\n685.93\n 10\n229.92\n 20\n684.98\n 10\n219.92\n 20\n683.92\n 10\n209.91\n 20\n682.74\n 10\n189.89\n 20\n680.11\n 10\n165.23\n 20\n676.45\n  0\nLWPOLYLINE\n  5\n40\n330\n17\n100\nAcDbEntity\n  8\n0\n100\nAcDbPolyline\n 90\n25\n 70\n1\n 10\n314.56\n 20\n825.01\n 10\n339.88\n 20\n821.12\n 10\n359.9\n 20\n818.34\n 10\n379.92\n 20\n815.92\n 10\n389.92\n 20\n814.88\n 10\n399.93\n 20\n813.95\n 10\n409.94\n 20\n813.14\n 10\n419.95\n 20\n812.47\n 10\n429.97\n 20\n811.93\n 10\n439.97\n 20\n811.54\n 10\n449.98\n 20\n811.3\n 10\n459.99\n 20\n811.2\n 10\n466.55\n 20\n811.24\n 10\n499.86\n 20\n666.89\n 10\n450.13\n 20\n674.96\n 10\n430.12\n 20\n678.06\n 10\n410.1\n 20\n680.92\n 10\n390.1\n 20\n683.44\n 10\n380.09\n 20\n684.56\n 10\n370.07\n 20\n685.55\n 10\n360.07\n 20\n686.43\n 10\n350.06\n 20\n687.18\n 10\n340.04\n 20\n687.79\n 10\n330.04\n 20\n688.26\n 10\n320.97\n 20\n688.55\n  0\nLWPOLYLINE\n  5\n41\n330\n17\n100\nAcDbEntity\n  8\n0\n100\nAcDbPolyline\n 90\n74\n 70\n1\n 10\n555.26\n 20\n657.3\n 10\n559.39\n 20\n345.33\n 10\n550.06\n 20\n346.18\n 10\n540.05\n 20\n346.97\n 10\n530.05\n 20\n347.62\n 10\n520.04\n 20\n348.13\n 10\n510.03\n 20\n348.5\n 10\n500.02\n 20\n348.72\n 10\n490.01\n 20\n348.8\n 10\n479.98\n 20\n348.73\n 10\n469.97\n 20\n348.5\n 10\n459.97\n 20\n348.14\n 10\n449.95\n 20\n347.62\n 10\n439.94\n 20\n346.97\n 10\n429.94\n 20\n346.19\n 10\n419.92\n 20\n345.28\n 10\n409.91\n 20\n344.25\n 10\n399.91\n 20\n343.11\n 10\n389.89\n 20\n341.86\n 10\n369.89\n 20\n339.11\n 10\n359.88\n 20\n337.63\n 10\n339.87\n 20\n334.5\n 10\n299.87\n 20\n327.99\n 10\n279.88\n 20\n324.83\n 10\n259.89\n 20\n321.86\n 10\n249.89\n 20\n320.47\n 10\n229.91\n 20\n317.98\n 10\n219.92\n 20\n316.89\n 10\n209.93\n 20\n315.91\n 10\n199.94\n 20\n315.05\n 10\n189.95\n 20\n314.33\n 10\n179.96\n 20\n313.74\n 10\n169.97\n 20\n313.29\n 10\n159.98\n 20\n312.98\n 10\n149.99\n 20\n312.82\n 10\n140.01\n 20\n312.81\n 10\n130.02\n 20\n312.95\n 10\n120.03\n 20\n313.24\n 10\n110.04\n 20\n313.67\n 10\n100.05\n 20\n314.24\n 10\n90.06\n 20\n314.95\n 10\n80.07\n 20\n315.79\n 10\n70.08\n 20\n316.75\n 10\n60.48\n 20\n317.79\n 10\n85.32\n 20\n662.06\n 10\n110.13\n 20\n665.93\n 10\n150.13\n 20\n672.44\n 10\n170.12\n 20\n675.59\n 10\n190.11\n 20\n678.53\n 10\n200.1\n 20\n679.88\n 10\n220.09\n 20\n682.33\n 10\n230.08\n 20\n683.39\n 10\n240.07\n 20\n684.34\n 10\n250.06\n 20\n685.16\n 10\n260.05\n 20\n685.85\n 10\n270.04\n 20\n686.4\n 10\n280.03\n 20\n686.81\n 10\n290.02\n 20\n687.08\n 10\n300.0\n 20\n687.19\n 10\n309.99\n 20\n687.16\n 10\n319.98\n 20\n686.98\n 10\n329.97\n 20\n686.66\n 10\n339.96\n 20\n686.19\n 10\n349.95\n 20\n685.58\n 10\n359.94\n 20\n684.83\n 10\n369.93\n 20\n683.96\n 10\n379.92\n 20\n682.97\n 10\n389.91\n 20\n681.86\n 10\n399.9\n 20\n680.64\n 10\n419.89\n 20\n677.94\n 10\n439.88\n 20\n674.95\n 10\n499.87\n 20\n665.27\n 10\n519.88\n 20\n662.16\n 10\n539.89\n 20\n659.28\n  0\nLWPOLYLINE\n  5\n42\n330\n17\n100\nAcDbEntity\n  8\n0\n100\nAcDbPolyline\n 90\n192\n 70\n1\n 10\n470.72\n 20\n495.05\n 10\n470.8\n 20\n500.01\n 10\n470.72\n 20\n504.95\n 10\n470.48\n 20\n509.85\n 10\n470.07\n 20\n514.79\n 10\n469.51\n 20\n519.67\n 10\n468.79\n 20\n524.55\n 10\n467.9\n 20\n529.43\n 10\n466.86\n 20\n534.23\n 10\n465.66\n 20\n539.02\n 10\n464.3\n 20\n543.79\n 10\n462.8\n 20\n548.46\n 10\n461.14\n 20\n553.11\n 10\n459.32\n 20\n557.72\n 10\n457.36\n 20\n562.22\n 10\n455.25\n 20\n566.69\n 10\n452.99\n 20\n571.1\n 10\n450.6\n 20\n575.39\n 10\n448.07\n 20\n579.62\n 10\n445.38\n 20\n583.79\n 10\n442.57\n 20\n587.85\n 10\n439.65\n 20\n591.79\n 10\n436.56\n 20\n595.68\n 10\n433.39\n 20\n599.42\n 10\n430.07\n 20\n603.08\n 10\n426.62\n 20\n606.64\n 10\n423.08\n 20\n610.07\n 10\n419.44\n 20\n613.37\n 10\n415.66\n 20\n616.58\n 10\n411.81\n 20\n619.63\n 10\n407.85\n 20\n622.57\n 10\n403.77\n 20\n625.39\n 10\n399.64\n 20\n628.05\n 10\n395.41\n 20\n630.59\n 10\n391.08\n 20\n633.0\n 10\n386.69\n 20\n635.25\n 10\n382.25\n 20\n637.35\n 10\n377.7\n 20\n639.33\n 10\n373.13\n 20\n641.13\n 10\n368.49\n 20\n642.79\n 10\n363.76\n 20\n644.31\n 10\n359.02\n 20\n645.66\n 10\n354.26\n 20\n646.86\n 10\n349.41\n 20\n647.9\n 10\n344.55\n 20\n648.79\n 10\n339.7\n 20\n649.51\n 10\n334.77\n 20\n650.08\n 10\n329.85\n 20\n650.48\n 10\n324.95\n 20\n650.72\n 10\n319.99\n 20\n650.8\n 10\n315.05\n 20\n650.72\n 10\n310.15\n 20\n650.48\n 10\n305.21\n 20\n650.07\n 10\n300.3\n 20\n649.51\n 10\n295.45\n 20\n648.79\n 10\n290.57\n 20\n647.9\n 10\n285.74\n 20\n646.86\n 10\n280.98\n 20\n645.66\n 10\n276.21\n 20\n644.3\n 10\n271.54\n 20\n642.8\n 10\n266.89\n 20\n641.14\n 10\n262.28\n 20\n639.32\n 10\n257.78\n 20\n637.36\n 10\n253.31\n 20\n635.25\n 10\n248.9\n 20\n632.99\n 10\n244.61\n 20\n630.6\n 10\n240.38\n 20\n628.07\n 10\n236.21\n 20\n625.38\n 10\n232.15\n 20\n622.57\n 10\n228.21\n 20\n619.65\n 10\n224.32\n 20\n616.56\n 10\n220.58\n 20\n613.39\n 10\n216.92\n 20\n610.07\n 10\n213.36\n 20\n606.62\n 10\n209.93\n 20\n603.08\n 10\n206.63\n 20\n599.44\n 10\n203.42\n 20\n595.66\n 10\n200.37\n 20\n591.81\n 10\n197.43\n 20\n587.85\n 10\n194.61\n 20\n583.77\n 10\n191.93\n 20\n579.62\n 10\n189.41\n 20\n575.41\n 10\n187.0\n 20\n571.08\n 10\n184.76\n 20\n566.71\n 10\n182.65\n 20\n562.25\n 10\n180.67\n 20\n557.7\n 10\n178.87\n 20\n553.13\n 10\n177.21\n 20\n548.49\n 10\n175.69\n 20\n543.76\n 10\n174.34\n 20\n539.02\n 10\n173.14\n 20\n534.26\n 10\n172.1\n 20\n529.41\n 10\n171.22\n 20\n524.58\n 10\n170.49\n 20\n519.7\n 10\n169.92\n 20\n514.77\n 10\n169.52\n 20\n509.85\n 10\n169.28\n 20\n504.95\n 10\n169.2\n 20\n499.99\n 10\n169.28\n 20\n495.08\n 10\n169.52\n 20\n490.15\n 10\n169.93\n 20\n485.21\n 10\n170.49\n 20\n480.33\n 10\n171.21\n 20\n475.45\n 10\n172.1\n 20\n470.57\n 10\n173.14\n 20\n465.77\n 10\n174.34\n 20\n460.98\n 10\n175.7\n 20\n456.21\n 10\n177.21\n 20\n451.51\n 10\n178.86\n 20\n446.89\n 10\n180.68\n 20\n442.28\n 10\n182.65\n 20\n437.75\n 10\n184.75\n 20\n433.31\n 10\n187.01\n 20\n428.9\n 10\n189.41\n 20\n424.59\n 10\n191.93\n 20\n420.38\n 10\n194.62\n 20\n416.21\n 10\n197.42\n 20\n412.17\n 10\n200.35\n 20\n408.21\n 10\n203.44\n 20\n404.32\n 10\n206.63\n 20\n400.56\n 10\n209.93\n 20\n396.92\n 10\n213.38\n 20\n393.36\n 10\n216.92\n 20\n389.93\n 10\n220.56\n 20\n386.63\n 10\n224.34\n 20\n383.42\n 10\n228.19\n 20\n380.37\n 10\n232.15\n 20\n377.43\n 10\n236.23\n 20\n374.61\n 10\n240.38\n 20\n371.93\n 10\n244.59\n 20\n369.41\n 10\n248.92\n 20\n367.0\n 10\n253.29\n 20\n364.76\n 10\n257.75\n 20\n362.65\n 10\n262.3\n 20\n360.67\n 10\n266.87\n 20\n358.87\n 10\n271.51\n 20\n357.21\n 10\n276.24\n 20\n355.69\n 10\n280.98\n 20\n354.34\n 10\n285.74\n 20\n353.14\n 10\n290.59\n 20\n352.1\n 10\n295.42\n 20\n351.22\n 10\n300.3\n 20\n350.49\n 10\n305.23\n 20\n349.92\n 10\n310.15\n 20\n349.52\n 10\n315.05\n 20\n349.28\n 10\n320.01\n 20\n349.2\n 10\n324.95\n 20\n349.28\n 10\n329.85\n 20\n349.52\n 10\n334.79\n 20\n349.93\n 10\n339.67\n 20\n350.49\n 10\n344.55\n 20\n351.21\n 10\n349.43\n 20\n352.1\n 10\n354.23\n 20\n353.14\n 10\n359.02\n 20\n354.34\n 10\n363.79\n 20\n355.7\n 10\n368.46\n 20\n357.2\n 10\n373.11\n 20\n358.86\n 10\n377.72\n 20\n360.68\n 10\n382.22\n 20\n362.64\n 10\n386.69\n 20\n364.75\n 10\n391.1\n 20\n367.01\n 10\n395.41\n 20\n369.41\n 10\n399.62\n 20\n371.93\n 10\n403.79\n 20\n374.62\n 10\n407.83\n 20\n377.42\n 10\n411.79\n 20\n380.35\n 10\n415.68\n 20\n383.44\n 10\n419.42\n 20\n386.61\n 10\n423.08\n 20\n389.93\n 10\n426.64\n 20\n393.38\n 10\n430.07\n 20\n396.92\n 10\n433.37\n 20\n400.56\n 10\n436.58\n 20\n404.34\n 10\n439.63\n 20\n408.19\n 10\n442.57\n 20\n412.15\n 10\n445.39\n 20\n416.23\n 10\n448.07\n 20\n420.38\n 10\n450.59\n 20\n424.59\n 10\n453.0\n 20\n428.92\n 10\n455.24\n 20\n433.29\n 10\n457.35\n 20\n437.75\n 10\n459.33\n 20\n442.3\n 10\n461.13\n 20\n446.87\n 10\n462.79\n 20\n451.51\n 10\n464.31\n 20\n456.24\n 10\n465.66\n 20\n460.98\n 10\n466.86\n 20\n465.74\n 10\n467.9\n 20\n470.59\n 10\n468.78\n 20\n475.42\n 10\n469.51\n 20\n480.3\n 10\n470.08\n 20\n485.23\n 10\n470.48\n 20\n490.15\n  0\nLWPOLYLINE\n  5\n43\n330\n17\n100\nAcDbEntity\n  8\n0\n100\nAcDbPolyline\n 90\n50\n 70\n1\n 10\n244.71\n 20\n371.2\n 10\n241.21\n 20\n373.3\n 10\n237.11\n 20\n375.94\n 10\n233.09\n 20\n378.72\n 10\n229.17\n 20\n381.63\n 10\n225.35\n 20\n384.67\n 10\n221.63\n 20\n387.83\n 10\n218.01\n 20\n391.1\n 10\n214.5\n 20\n394.5\n 10\n211.1\n 20\n398.01\n 10\n207.83\n 20\n401.63\n 10\n204.67\n 20\n405.35\n 10\n201.63\n 20\n409.17\n 10\n198.72\n 20\n413.09\n 10\n195.94\n 20\n417.11\n 10\n193.3\n 20\n421.21\n 10\n190.79\n 20\n425.4\n 10\n188.42\n 20\n429.67\n 10\n186.19\n 20\n434.01\n 10\n184.1\n 20\n438.42\n 10\n182.16\n 20\n442.9\n 10\n180.36\n 20\n447.44\n 10\n178.72\n 20\n452.04\n 10\n177.22\n 20\n456.69\n 10\n175.88\n 20\n461.38\n 10\n174.7\n 20\n466.12\n 10\n173.67\n 20\n470.89\n 10\n172.79\n 20\n475.7\n 10\n172.08\n 20\n480.53\n 10\n171.52\n 20\n485.38\n 10\n171.12\n 20\n490.24\n 10\n170.88\n 20\n495.12\n 10\n170.81\n 20\n499.2\n 10\n259.21\n 20\n499.2\n 10\n259.33\n 20\n496.01\n 10\n259.72\n 20\n492.05\n 10\n260.37\n 20\n488.13\n 10\n261.28\n 20\n484.25\n 10\n262.43\n 20\n480.44\n 10\n263.83\n 20\n476.72\n 10\n265.48\n 20\n473.1\n 10\n267.35\n 20\n469.59\n 10\n269.45\n 20\n466.21\n 10\n271.77\n 20\n462.98\n 10\n274.28\n 20\n459.92\n 10\n277.0\n 20\n457.02\n 10\n279.9\n 20\n454.3\n 10\n282.98\n 20\n451.77\n 10\n286.21\n 20\n449.45\n 10\n288.91\n 20\n447.76\n  0\nLWPOLYLINE\n  5\n44\n330\n17\n100\nAcDbEntity\n  8\n0\n100\nAcDbPolyline\n 90\n50\n 70\n1\n 10\n290.3\n 20\n446.96\n 10\n293.12\n 20\n445.46\n 10\n296.74\n 20\n443.82\n 10\n300.47\n 20\n442.42\n 10\n304.28\n 20\n441.27\n 10\n308.15\n 20\n440.37\n 10\n312.08\n 20\n439.72\n 10\n316.04\n 20\n439.33\n 10\n319.99\n 20\n439.2\n 10\n323.96\n 20\n439.33\n 10\n327.92\n 20\n439.72\n 10\n331.85\n 20\n440.37\n 10\n335.72\n 20\n441.27\n 10\n339.53\n 20\n442.42\n 10\n343.26\n 20\n443.82\n 10\n346.88\n 20\n445.46\n 10\n349.7\n 20\n446.96\n 10\n393.9\n 20\n370.4\n 10\n390.33\n 20\n368.42\n 10\n385.99\n 20\n366.19\n 10\n381.58\n 20\n364.1\n 10\n377.1\n 20\n362.16\n 10\n372.56\n 20\n360.36\n 10\n367.96\n 20\n358.72\n 10\n363.31\n 20\n357.22\n 10\n358.62\n 20\n355.88\n 10\n353.88\n 20\n354.7\n 10\n349.11\n 20\n353.67\n 10\n344.3\n 20\n352.79\n 10\n339.47\n 20\n352.08\n 10\n334.62\n 20\n351.52\n 10\n329.76\n 20\n351.12\n 10\n324.88\n 20\n350.88\n 10\n320.0\n 20\n350.8\n 10\n315.12\n 20\n350.88\n 10\n310.24\n 20\n351.12\n 10\n305.38\n 20\n351.52\n 10\n300.53\n 20\n352.08\n 10\n295.7\n 20\n352.79\n 10\n290.89\n 20\n353.67\n 10\n286.12\n 20\n354.7\n 10\n281.38\n 20\n355.88\n 10\n276.69\n 20\n357.22\n 10\n272.04\n 20\n358.72\n 10\n267.44\n 20\n360.36\n 10\n262.9\n 20\n362.16\n 10\n258.42\n 20\n364.1\n 10\n254.01\n 20\n366.19\n 10\n249.67\n 20\n368.42\n 10\n246.1\n 20\n370.4\n  0\nLWPOLYLINE\n  5\n45\n330\n17\n100\nAcDbEntity\n  8\n0\n100\nAcDbPolyline\n 90\n50\n 70\n1\n 10\n170.81\n 20\n500.8\n 10\n170.88\n 20\n504.88\n 10\n171.12\n 20\n509.76\n 10\n171.52\n 20\n514.62\n 10\n172.08\n 20\n519.47\n 10\n172.79\n 20\n524.3\n 10\n173.67\n 20\n529.11\n 10\n174.7\n 20\n533.88\n 10\n175.88\n 20\n538.62\n 10\n177.22\n 20\n543.31\n 10\n178.72\n 20\n547.96\n 10\n180.36\n 20\n552.56\n 10\n182.16\n 20\n557.1\n 10\n184.1\n 20\n561.58\n 10\n186.19\n 20\n565.99\n 10\n188.42\n 20\n570.33\n 10\n190.79\n 20\n574.6\n 10\n193.3\n 20\n578.79\n 10\n195.94\n 20\n582.89\n 10\n198.72\n 20\n586.91\n 10\n201.63\n 20\n590.83\n 10\n204.67\n 20\n594.65\n 10\n207.83\n 20\n598.37\n 10\n211.1\n 20\n601.99\n 10\n214.5\n 20\n605.5\n 10\n218.01\n 20\n608.9\n 10\n221.63\n 20\n612.17\n 10\n225.35\n 20\n615.33\n 10\n229.17\n 20\n618.37\n 10\n233.09\n 20\n621.28\n 10\n237.11\n 20\n624.06\n 10\n241.21\n 20\n626.7\n 10\n244.71\n 20\n628.8\n 10\n288.91\n 20\n552.24\n 10\n286.21\n 20\n550.55\n 10\n282.98\n 20\n548.23\n 10\n279.9\n 20\n545.7\n 10\n277.0\n 20\n542.98\n 10\n274.28\n 20\n540.08\n 10\n271.76\n 20\n537.0\n 10\n269.44\n 20\n533.77\n 10\n267.34\n 20\n530.39\n 10\n265.48\n 20\n526.9\n 10\n263.83\n 20\n523.28\n 10\n262.43\n 20\n519.56\n 10\n261.28\n 20\n515.75\n 10\n260.37\n 20\n511.87\n 10\n259.72\n 20\n507.95\n 10\n259.33\n 20\n503.99\n 10\n259.21\n 20\n500.8\n  0\nLWPOLYLINE\n  5\n46\n330\n17\n100\nAcDbEntity\n  8\n0\n100\nAcDbPolyline\n 90\n50\n 70\n1\n 10\n246.1\n 20\n629.6\n 10\n249.67\n 20\n631.58\n 10\n254.01\n 20\n633.81\n 10\n258.42\n 20\n635.9\n 10\n262.9\n 20\n637.84\n 10\n267.44\n 20\n639.64\n 10\n272.04\n 20\n641.28\n 10\n276.69\n 20\n642.78\n 10\n281.38\n 20\n644.12\n 10\n286.12\n 20\n645.3\n 10\n290.89\n 20\n646.33\n 10\n295.7\n 20\n647.21\n 10\n300.53\n 20\n647.92\n 10\n305.38\n 20\n648.48\n 10\n310.24\n 20\n648.88\n 10\n315.12\n 20\n649.12\n 10\n320.0\n 20\n649.2\n 10\n324.88\n 20\n649.12\n 10\n329.76\n 20\n648.88\n 10\n334.62\n 20\n648.48\n 10\n339.47\n 20\n647.92\n 10\n344.3\n 20\n647.21\n 10\n349.11\n 20\n646.33\n 10\n353.88\n 20\n645.3\n 10\n358.62\n 20\n644.12\n 10\n363.31\n 20\n642.78\n 10\n367.96\n 20\n641.28\n 10\n372.56\n 20\n639.64\n 10\n377.1\n 20\n637.84\n 10\n381.58\n 20\n635.9\n 10\n385.99\n 20\n633.81\n 10\n390.33\n 20\n631.58\n 10\n393.9\n 20\n629.6\n 10\n349.7\n 20\n553.04\n 10\n346.88\n 20\n554.54\n 10\n343.26\n 20\n556.18\n 10\n339.53\n 20\n557.58\n 10\n335.72\n 20\n558.73\n 10\n331.85\n 20\n559.63\n 10\n327.95\n 20\n560.28\n 10\n323.99\n 20\n560.67\n 10\n320.01\n 20\n560.8\n 10\n316.04\n 20\n560.67\n 10\n312.08\n 20\n560.28\n 10\n308.15\n 20\n559.63\n 10\n304.28\n 20\n558.73\n 10\n300.47\n 20\n557.58\n 10\n296.74\n 20\n556.18\n 10\n293.12\n 20\n554.54\n 10\n290.3\n 20\n553.04\n  0\nLWPOLYLINE\n  5\n47\n330\n17\n100\nAcDbEntity\n  8\n0\n100\nAcDbPolyline\n 90\n50\n 70\n1\n 10\n353.79\n 20\n550.55\n 10\n351.09\n 20\n552.24\n 10\n395.29\n 20\n628.8\n 10\n398.79\n 20\n626.7\n 10\n402.89\n 20\n624.06\n 10\n406.91\n 20\n621.28\n 10\n410.83\n 20\n618.37\n 10\n414.65\n 20\n615.33\n 10\n418.37\n 20\n612.17\n 10\n421.99\n 20\n608.9\n 10\n425.5\n 20\n605.5\n 10\n428.9\n 20\n601.99\n 10\n432.17\n 20\n598.37\n 10\n435.33\n 20\n594.65\n 10\n438.37\n 20\n590.83\n 10\n441.28\n 20\n586.91\n 10\n444.06\n 20\n582.89\n 10\n446.7\n 20\n578.79\n 10\n449.21\n 20\n574.6\n 10\n451.58\n 20\n570.33\n 10\n453.81\n 20\n565.99\n 10\n455.9\n 20\n561.58\n 10\n457.84\n 20\n557.1\n 10\n459.64\n 20\n552.56\n 10\n461.28\n 20\n547.96\n 10\n462.78\n 20\n543.31\n 10\n464.12\n 20\n538.62\n 10\n465.3\n 20\n533.88\n 10\n466.33\n 20\n529.11\n 10\n467.21\n 20\n524.3\n 10\n467.92\n 20\n519.47\n 10\n468.48\n 20\n514.62\n 10\n468.88\n 20\n509.76\n 10\n469.12\n 20\n504.88\n 10\n469.19\n 20\n500.8\n 10\n380.79\n 20\n500.8\n 10\n380.67\n 20\n503.99\n 10\n380.28\n 20\n507.95\n 10\n379.63\n 20\n511.87\n 10\n378.72\n 20\n515.75\n 10\n377.57\n 20\n519.56\n 10\n376.17\n 20\n523.28\n 10\n374.52\n 20\n526.9\n 10\n372.66\n 20\n530.39\n 10\n370.56\n 20\n533.77\n 10\n368.24\n 20\n537.0\n 10\n365.72\n 20\n540.08\n 10\n363.0\n 20\n542.98\n 10\n360.1\n 20\n545.7\n 10\n357.02\n 20\n548.23\n  0\nLWPOLYLINE\n  5\n48\n330\n17\n100\nAcDbEntity\n  8\n0\n100\nAcDbPolyline\n 90\n50\n 70\n1\n 10\n380.51\n 20\n494.05\n 10\n380.79\n 20\n499.2\n 10\n469.19\n 20\n499.2\n 10\n469.12\n 20\n495.12\n 10\n468.88\n 20\n490.24\n 10\n468.48\n 20\n485.38\n 10\n467.92\n 20\n480.53\n 10\n467.21\n 20\n475.7\n 10\n466.33\n 20\n470.89\n 10\n465.3\n 20\n466.12\n 10\n464.12\n 20\n461.38\n 10\n462.78\n 20\n456.69\n 10\n461.28\n 20\n452.04\n 10\n459.64\n 20\n447.44\n 10\n457.84\n 20\n442.9\n 10\n455.9\n 20\n438.42\n 10\n453.81\n 20\n434.01\n 10\n451.58\n 20\n429.67\n 10\n449.21\n 20\n425.4\n 10\n446.7\n 20\n421.21\n 10\n444.06\n 20\n417.11\n 10\n441.28\n 20\n413.09\n 10\n438.37\n 20\n409.17\n 10\n435.33\n 20\n405.35\n 10\n432.17\n 20\n401.63\n 10\n428.9\n 20\n398.01\n 10\n425.5\n 20\n394.5\n 10\n421.99\n 20\n391.1\n 10\n418.37\n 20\n387.83\n 10\n414.65\n 20\n384.67\n 10\n410.83\n 20\n381.63\n 10\n406.91\n 20\n378.72\n 10\n402.89\n 20\n375.94\n 10\n398.79\n 20\n373.3\n 10\n395.29\n 20\n371.2\n 10\n351.09\n 20\n447.76\n 10\n353.79\n 20\n449.45\n 10\n357.02\n 20\n451.77\n 10\n360.1\n 20\n454.3\n 10\n363.0\n 20\n457.02\n 10\n365.72\n 20\n459.92\n 10\n368.23\n 20\n462.98\n 10\n370.55\n 20\n466.21\n 10\n372.65\n 20\n469.59\n 10\n374.52\n 20\n473.1\n 10\n376.17\n 20\n476.72\n 10\n376.91\n 20\n478.6\n 10\n378.19\n 20\n482.36\n 10\n379.21\n 20\n486.21\n 10\n379.99\n 20\n490.11\n  0\nLWPOLYLINE\n  5\n49\n330\n17\n100\nAcDbEntity\n  8\n0\n100\nAcDbPolyline\n 90\n128\n 70\n1\n 10\n378.69\n 20\n507.73\n 10\n379.07\n 20\n503.87\n 10\n379.17\n 20\n501.94\n 10\n379.17\n 20\n498.06\n 10\n379.07\n 20\n496.13\n 10\n378.69\n 20\n492.27\n 10\n378.41\n 20\n490.36\n 10\n378.06\n 20\n488.45\n 10\n377.18\n 20\n484.68\n 10\n376.65\n 20\n482.82\n 10\n375.41\n 20\n479.15\n 10\n374.69\n 20\n477.35\n 10\n373.09\n 20\n473.82\n 10\n371.27\n 20\n470.4\n 10\n370.27\n 20\n468.74\n 10\n369.22\n 20\n467.11\n 10\n366.97\n 20\n463.96\n 10\n364.51\n 20\n460.97\n 10\n363.21\n 20\n459.53\n 10\n361.86\n 20\n458.14\n 10\n359.03\n 20\n455.49\n 10\n357.56\n 20\n454.24\n 10\n354.48\n 20\n451.88\n 10\n352.89\n 20\n450.78\n 10\n349.6\n 20\n448.73\n 10\n346.18\n 20\n446.91\n 10\n344.43\n 20\n446.08\n 10\n342.65\n 20\n445.31\n 10\n339.03\n 20\n443.94\n 10\n337.18\n 20\n443.35\n 10\n333.44\n 20\n442.35\n 10\n331.55\n 20\n441.94\n 10\n327.73\n 20\n441.31\n 10\n323.87\n 20\n440.93\n 10\n321.94\n 20\n440.83\n 10\n318.06\n 20\n440.83\n 10\n316.13\n 20\n440.93\n 10\n312.27\n 20\n441.31\n 10\n310.36\n 20\n441.59\n 10\n308.45\n 20\n441.94\n 10\n304.68\n 20\n442.82\n 10\n302.82\n 20\n443.35\n 10\n299.15\n 20\n444.59\n 10\n297.35\n 20\n445.31\n 10\n293.82\n 20\n446.91\n 10\n290.4\n 20\n448.73\n 10\n288.74\n 20\n449.73\n 10\n285.52\n 20\n451.88\n 10\n283.96\n 20\n453.03\n 10\n282.44\n 20\n454.24\n 10\n279.53\n 20\n456.79\n 10\n278.14\n 20\n458.14\n 10\n275.49\n 20\n460.97\n 10\n273.03\n 20\n463.96\n 10\n271.88\n 20\n465.52\n 10\n270.78\n 20\n467.11\n 10\n268.73\n 20\n470.4\n 10\n267.79\n 20\n472.09\n 10\n266.08\n 20\n475.57\n 10\n265.31\n 20\n477.35\n 10\n263.94\n 20\n480.97\n 10\n263.35\n 20\n482.82\n 10\n262.35\n 20\n486.56\n 10\n261.94\n 20\n488.45\n 10\n261.31\n 20\n492.27\n 10\n260.93\n 20\n496.13\n 10\n260.83\n 20\n498.06\n 10\n260.83\n 20\n501.94\n 10\n260.93\n 20\n503.87\n 10\n261.31\n 20\n507.73\n 10\n261.59\n 20\n509.64\n 10\n261.94\n 20\n511.55\n 10\n262.82\n 20\n515.32\n 10\n263.35\n 20\n517.18\n 10\n264.59\n 20\n520.85\n 10\n265.31\n 20\n522.65\n 10\n266.91\n 20\n526.18\n 10\n268.73\n 20\n529.6\n 10\n269.73\n 20\n531.26\n 10\n270.78\n 20\n532.89\n 10\n273.03\n 20\n536.04\n 10\n274.24\n 20\n537.56\n 10\n276.79\n 20\n540.47\n 10\n278.14\n 20\n541.86\n 10\n280.97\n 20\n544.51\n 10\n282.44\n 20\n545.76\n 10\n285.52\n 20\n548.12\n 10\n288.74\n 20\n550.27\n 10\n290.4\n 20\n551.27\n 10\n292.09\n 20\n552.21\n 10\n295.57\n 20\n553.92\n 10\n297.35\n 20\n554.69\n 10\n300.97\n 20\n556.06\n 10\n302.82\n 20\n556.65\n 10\n306.56\n 20\n557.65\n 10\n310.36\n 20\n558.41\n 10\n312.27\n 20\n558.69\n 10\n314.2\n 20\n558.91\n 10\n318.06\n 20\n559.17\n 10\n320.0\n 20\n559.2\n 10\n323.87\n 20\n559.07\n 10\n327.73\n 20\n558.69\n 10\n329.64\n 20\n558.41\n 10\n333.44\n 20\n557.65\n 10\n335.32\n 20\n557.18\n 10\n337.18\n 20\n556.65\n 10\n340.85\n 20\n555.41\n 10\n344.43\n 20\n553.92\n 10\n346.18\n 20\n553.09\n 10\n347.91\n 20\n552.21\n 10\n351.26\n 20\n550.27\n 10\n354.48\n 20\n548.12\n 10\n356.04\n 20\n546.97\n 10\n359.03\n 20\n544.51\n 10\n360.47\n 20\n543.21\n 10\n363.21\n 20\n540.47\n 10\n364.51\n 20\n539.03\n 10\n366.97\n 20\n536.04\n 10\n368.12\n 20\n534.48\n 10\n370.27\n 20\n531.26\n 10\n371.27\n 20\n529.6\n 10\n373.09\n 20\n526.18\n 10\n373.92\n 20\n524.43\n 10\n374.69\n 20\n522.65\n 10\n376.06\n 20\n519.03\n 10\n376.65\n 20\n517.18\n 10\n377.65\n 20\n513.44\n 10\n378.06\n 20\n511.55\n  0\nENDSEC\n  0\nSECTION\n  2\nOBJECTS\n  0\nDICTIONARY\n  5\nA\n330\n0\n100\nAcDbDictionary\n281\n1\n  3\nACAD_COLOR\n350\nB\n  3\nACAD_GROUP\n350\nC\n  3\nACAD_LAYOUT\n350\nD\n  3\nACAD_MATERIAL\n350\nE\n  3\nACAD_MLEADERSTYLE\n350\nF\n  3\nACAD_MLINESTYLE\n350\n10\n  3\nACAD_PLOTSETTINGS\n350\n11\n  3\nACAD_PLOTSTYLENAME\n350\n12\n  3\nACAD_SCALELIST\n350\n14\n  3\nACAD_TABLESTYLE\n350\n15\n  3\nACAD_VISUALSTYLE\n350\n16\n  3\nEZDXF_META\n350\n2D\n  0\nDICTIONARY\n  5\nB\n330\nA\n100\nAcDbDictionary\n281\n1\n  0\nDICTIONARY\n  5\nC\n330\nA\n100\nAcDbDictionary\n281\n1\n  0\nDICTIONARY\n  5\nD\n330\nA\n100\nAcDbDictionary\n281\n1\n  3\nModel\n350\n1A\n  3\nLayout1\n350\n1E\n  0\nDICTIONARY\n  5\nE\n330\nA\n100\nAcDbDictionary\n281\n1\n  3\nByBlock\n350\n1F\n  3\nByLayer\n350\n20\n  3\nGlobal\n350\n21\n  0\nDICTIONARY\n  5\nF\n330\nA\n100\nAcDbDictionary\n281\n1\n  3\nStandard\n350\n2C\n  0\nDICTIONARY\n  5\n10\n330\nA\n100\nAcDbDictionary\n281\n1\n  3\nStandard\n350\n22\n  0\nDICTIONARY\n  5\n11\n330\nA\n100\nAcDbDictionary\n281\n1\n  0\nACDBDICTIONARYWDFLT\n  5\n12\n330\nA\n100\nAcDbDictionary\n281\n1\n  3\nNormal\n350\n13\n100\nAcDbDictionaryWithDefault\n340\n13\n  0\nACDBPLACEHOLDER\n  5\n13\n330\n12\n  0\nDICTIONARY\n  5\n14\n330\nA\n100\nAcDbDictionary\n281\n1\n  0\nDICTIONARY\n  5\n15\n330\nA\n100\nAcDbDictionary\n281\n1\n  0\nDICTIONARY\n  5\n16\n330\nA\n100\nAcDbDictionary\n281\n1\n  0\nLAYOUT\n  5\n1A\n330\nD\n100\nAcDbPlotSettings\n  1\n\n  4\nA3\n  6\n\n 40\n7.5\n 41\n20.0\n 42\n7.5\n 43\n20.0\n 44\n420.0\n 45\n297.0\n 46\n0.0\n 47\n0.0\n 48\n0.0\n 49\n0.0\n140\n0.0\n141\n0.0\n142\n1.0\n143\n1.0\n 70\n1024\n 72\n1\n 73\n0\n 74\n5\n  7\n\n 75\n16\n 76\n0\n 77\n2\n 78\n300\n147\n1.0\n148\n0.0\n149\n0.0\n100\nAcDbLayout\n  1\nModel\n 70\n1\n 71\n0\n 10\n0.0\n 20\n0.0\n 11\n420.0\n 21\n297.0\n 12\n0.0\n 22\n0.0\n 32\n0.0\n 14\n1e+20\n 24\n1e+20\n 34\n1e+20\n 15\n-1e+20\n 25\n-1e+20\n 35\n-1e+20\n146\n0.0\n 13\n0.0\n 23\n0.0\n 33\n0.0\n 16\n1.0\n 26\n0.0\n 36\n0.0\n 17\n0.0\n 27\n1.0\n 37\n0.0\n 76\n1\n330\n17\n  0\nLAYOUT\n  5\n1E\n330\nD\n100\nAcDbPlotSettings\n  1\n\n  4\nA3\n  6\n\n 40\n7.5\n 41\n20.0\n 42\n7.5\n 43\n20.0\n 44\n420.0\n 45\n297.0\n 46\n0.0\n 47\n0.0\n 48\n0.0\n 49\n0.0\n140\n0.0\n141\n0.0\n142\n1.0\n143\n1.0\n 70\n0\n 72\n1\n 73\n0\n 74\n5\n  7\n\n 75\n16\n 76\n0\n 77\n2\n 78\n300\n147\n1.0\n148\n0.0\n149\n0.0\n100\nAcDbLayout\n  1\nLayout1\n 70\n1\n 71\n1\n 10\n0.0\n 20\n0.0\n 11\n420.0\n 21\n297.0\n 12\n0.0\n 22\n0.0\n 32\n0.0\n 14\n1e+20\n 24\n1e+20\n 34\n1e+20\n 15\n-1e+20\n 25\n-1e+20\n 35\n-1e+20\n146\n0.0\n 13\n0.0\n 23\n0.0\n 33\n0.0\n 16\n1.0\n 26\n0.0\n 36\n0.0\n 17\n0.0\n 27\n1.0\n 37\n0.0\n 76\n1\n330\n1B\n  0\nMATERIAL\n  5\n1F\n102\n{ACAD_REACTORS\n330\nE\n102\n}\n330\nE\n100\nAcDbMaterial\n  1\nByBlock\n  2\n\n 70\n0\n 40\n1.0\n 71\n1\n 41\n1.0\n 91\n-1023410177\n 42\n1.0\n 72\n1\n  3\n\n 73\n1\n 74\n1\n 75\n1\n 44\n0.5\n 73\n0\n 45\n1.0\n 46\n1.0\n 77\n1\n  4\n\n 78\n1\n 79\n1\n170\n1\n 48\n1.0\n171\n1\n  6\n\n172\n1\n173\n1\n174\n1\n140\n1.0\n141\n1.0\n175\n1\n  7\n\n176\n1\n177\n1\n178\n1\n143\n1.0\n179\n1\n  8\n\n270\n1\n271\n1\n272\n1\n145\n1.0\n146\n1.0\n273\n1\n  9\n\n274\n1\n275\n1\n276\n1\n 42\n1.0\n 72\n1\n  3\n\n 73\n1\n 74\n1\n 75\n1\n 94\n63\n  0\nMATERIAL\n  5\n20\n102\n{ACAD_REACTORS\n330\nE\n102\n}\n330\nE\n100\nAcDbMaterial\n  1\nByLayer\n  2\n\n 70\n0\n 40\n1.0\n 71\n1\n 41\n1.0\n 91\n-1023410177\n 42\n1.0\n 72\n1\n  3\n\n 73\n1\n 74\n1\n 75\n1\n 44\n0.5\n 73\n0\n 45\n1.0\n 46\n1.0\n 77\n1\n  4\n\n 78\n1\n 79\n1\n170\n1\n 48\n1.0\n171\n1\n  6\n\n172\n1\n173\n1\n174\n1\n140\n1.0\n141\n1.0\n175\n1\n  7\n\n176\n1\n177\n1\n178\n1\n143\n1.0\n179\n1\n  8\n\n270\n1\n271\n1\n272\n1\n145\n1.0\n146\n1.0\n273\n1\n  9\n\n274\n1\n275\n1\n276\n1\n 42\n1.0\n 72\n1\n  3\n\n 73\n1\n 74\n1\n 75\n1\n 94\n63\n  0\nMATERIAL\n  5\n21\n102\n{ACAD_REACTORS\n330\nE\n102\n}\n330\nE\n100\nAcDbMaterial\n  1\nGlobal\n  2\n\n 70\n0\n 40\n1.0\n 71\n1\n 41\n1.0\n 91\n-1023410177\n 42\n1.0\n 72\n1\n  3\n\n 73\n1\n 74\n1\n 75\n1\n 44\n0.5\n 73\n0\n 45\n1.0\n 46\n1.0\n 77\n1\n  4\n\n 78\n1\n 79\n1\n170\n1\n 48\n1.0\n171\n1\n  6\n\n172\n1\n173\n1\n174\n1\n140\n1.0\n141\n1.0\n175\n1\n  7\n\n176\n1\n177\n1\n178\n1\n143\n1.0\n179\n1\n  8\n\n270\n1\n271\n1\n272\n1\n145\n1.0\n146\n1.0\n273\n1\n  9\n\n274\n1\n275\n1\n276\n1\n 42\n1.0\n 72\n1\n  3\n\n 73\n1\n 74\n1\n 75\n1\n 94\n63\n  0\nMLINESTYLE\n  5\n22\n102\n{ACAD_REACTORS\n330\n10\n102\n}\n330\n10\n100\nAcDbMlineStyle\n  2\nStandard\n 70\n0\n  3\n\n 62\n256\n 51\n90.0\n 52\n90.0\n 71\n2\n 49\n0.5\n 62\n256\n  6\nBYLAYER\n 49\n-0.5\n 62\n256\n  6\nBYLAYER\n  0\nMLEADERSTYLE\n  5\n2C\n102\n{ACAD_REACTORS\n330\nF\n102\n}\n330\nF\n100\nAcDbMLeaderStyle\n179\n2\n170\n2\n171\n1\n172\n0\n 90\n2\n 40\n0.0\n 41\n0.0\n173\n1\n 91\n-1056964608\n 92\n-2\n290\n1\n 42\n2.0\n291\n1\n 43\n8.0\n  3\nStandard\n 44\n4.0\n300\n\n342\n29\n174\n1\n175\n1\n176\n0\n178\n1\n 93\n-1056964608\n 45\n4.0\n292\n0\n297\n0\n 46\n4.0\n 94\n-1056964608\n 47\n1.0\n 49\n1.0\n140\n1.0\n294\n1\n141\n0.0\n177\n0\n142\n1.0\n295\n0\n296\n0\n143\n3.75\n271\n0\n272\n9\n273\n9\n  0\nDICTIONARY\n  5\n2D\n330\nA\n100\nAcDbDictionary\n280\n1\n281\n1\n  3\nCREATED_BY_EZDXF\n350\n2E\n  3\nWRITTEN_BY_EZDXF\n350\n4C\n  0\nDICTIONARYVAR\n  5\n2E\n330\n2D\n100\nDictionaryVariables\n280\n0\n  1\n1.4.4 @ 2026-09-23T09:35:56.155897+00:00\n  0\nDICTIONARYVAR\n  5\n4C\n330\n2D\n100\nDictionaryVariables\n280\n0\n  1\n1.4.4 @ 2026-09-23T09:35:56.167817+00:00\n  0\nENDSEC\n  0\nEOF\n";
+</script>
+<script>
+(function(){
+'use strict';
+const $ = id => document.getElementById(id);
+const NS = 'http://www.w3.org/2000/svg';
+const GRAINS = [['inherit','Comme le verre'],['none','Aucun'],['0','↑ Vertical'],['90','→ Horizontal'],['45','↗ 45°'],['315','↖ 45°']];
+const GLASS_GRAINS = GRAINS.slice(1);
+const DEFAULT_SETTINGS = { units:'auto', ignoreFrame:true, zones:1, prefix:'', textH:8, minH:3, showGlass:true, showGrain:true, W:600, L:1420, margin:10, spacing:3, res:2, rots:4, waste:25, mode:'nest' };
+const S = {
+  fileName:'exemple.dxf', dxfText:SAMPLE_DXF, isSample:true,
+  settings:Object.assign({}, DEFAULT_SETTINGS),
+  glasses:[], pieces:[], info:null, selected:new Set(), nest:null, nestStale:true,
+  view:'panel', vb:null, ann:[]
+};
+
+/* ---------- storage (per-viewer convenience only) ---------- */
+function lsGet(k){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; }catch(e){ return null; } }
+function lsSet(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+const LS_PREFIX = 'gabarits-vitrail:v1:';
+
+/* ---------- toast ---------- */
+let toastT = 0;
+function toast(msg){ const t = $('toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(()=>{ t.hidden = true; }, 3200); }
+
+/* ---------- glass helpers ---------- */
+function glassBy(code){ return S.glasses.find(g => g.code === code) || null; }
+function grainOf(p){
+  const v = p.grain == null ? 'inherit' : p.grain;
+  if (v === 'inherit'){ const g = glassBy(p.glass); return g && g.grain !== 'none' ? +g.grain : null; }
+  return v === 'none' ? null : +v;
+}
+function grainLabel(v){ const f = GRAINS.find(x => x[0] === String(v)); return f ? f[1] : ''; }
+function nextGlassCode(){ let i = 1; while (glassBy('V'+i)) i++; return 'V'+i; }
+const PALETTE = ['#3E6FD8','#E0A526','#3FA36B','#C94B4B','#8A5CC7','#2BA5B5','#D9772B','#9AA7B4'];
+
+/* ---------- load ---------- */
+function loadCurrent(keepAssign){
+  const st = S.settings;
+  const prev = keepAssign ? S.pieces.map(p => ({x:p.label[0], y:p.label[1], glass:p.glass, grain:p.grain})) : null;
+  let res;
+  try {
+    res = VC.loadPieces(S.dxfText, { unitScale: st.units === 'auto' ? 0 : +st.units, ignoreOuter: st.ignoreFrame ? 'auto' : false });
+  } catch (e) {
+    S.pieces = []; S.info = { error: 'Lecture impossible : ' + e.message };
+    renderAll(); return;
+  }
+  S.info = res; S.pieces = res.pieces;
+  S.pieces.forEach((p,i) => { p.id = i; p.glass = ''; p.grain = 'inherit'; p.qty = 1; });
+  VC.numberPieces(S.pieces, { zones: st.zones, prefix: st.prefix });
+  if (prev) applyAssignments(prev);
+  S.selected.clear(); S.nest = null; S.nestStale = true;
+  refreshAnnotations();
+  fitView();
+  renderAll();
+}
+function applyAssignments(list){
+  for (const a of list){
+    let best = null, bd = 3;
+    for (const p of S.pieces){ const d = Math.hypot(p.label[0]-a.x, p.label[1]-a.y); if (d < bd){ bd = d; best = p; } }
+    if (best){ best.glass = a.glass || ''; best.grain = a.grain == null ? 'inherit' : a.grain; best.qty = a.qty == null ? 1 : a.qty; }
+  }
+}
+function refreshAnnotations(){
+  const st = S.settings;
+  S.ann = S.pieces.map(p => VC.annotate(p, {
+    textH: +st.textH || 8, minH: +st.minH || 3,
+    glassCode: p => st.showGlass ? (p.glass || '') : '',
+    grainDeg: p => st.showGrain ? grainOf(p) : null
+  }));
+}
+function persist(){
+  if (S.isSample) return;
+  lsSet(LS_PREFIX + 'proj:' + S.fileName, { glasses:S.glasses, settings:S.settings, assign:S.pieces.map(p => ({x:+p.label[0].toFixed(2), y:+p.label[1].toFixed(2), glass:p.glass, grain:p.grain, qty:p.qty})) });
+  lsSet(LS_PREFIX + 'glasses', S.glasses);
+}
+
+/* ---------- SVG helpers ---------- */
+function el(tag, attrs, parent){ const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+const f2 = v => (Math.round(v*100)/100);
+function ringsD(rings, xf){ let d = ''; for (const r of rings){ const pts = xf ? xf(r) : r; d += 'M' + pts.map(q => f2(q[0]) + ' ' + f2(-q[1])).join('L') + 'Z'; } return d; }
+function polyD(paths, xf){ let d = ''; for (const pl of paths){ const pts = xf ? xf(pl) : pl; d += 'M' + pts.map(q => f2(q[0]) + ' ' + f2(-q[1])).join('L'); } return d; }
+function css(name){ return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+
+/* ---------- view (pan / zoom) ---------- */
+function contentBox(){
+  if (S.view === 'sheets' && S.nest && S.nest.sheets.length){
+    const n = S.nest.sheets.length, W = S.nestOpts.W, L = S.nestOpts.L, gap = SHEET_GAP;
+    return { x:-150, y:-L-150, w:n*W + (n-1)*gap + 330, h:L + 190 };
+  }
+  if (!S.pieces.length) return { x:0, y:-100, w:100, h:100 };
+  let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;
+  for (const p of S.pieces){ x0=Math.min(x0,p.bb.x0); x1=Math.max(x1,p.bb.x1); y0=Math.min(y0,p.bb.y0); y1=Math.max(y1,p.bb.y1); }
+  const m = Math.max(x1-x0, y1-y0) * 0.03 + 10;
+  return { x:x0-m, y:-y1-m, w:(x1-x0)+2*m, h:(y1-y0)+2*m };
+}
+function fitView(){
+  const b = contentBox(); const vp = $('viewport').getBoundingClientRect();
+  const ar = (vp.width || 800) / (vp.height || 600);
+  let w = b.w, h = b.h;
+  if (w / h > ar) h = w / ar; else w = h * ar;
+  S.vb = { x: b.x - (w - b.w)/2, y: b.y - (h - b.h)/2, w, h };
+  applyVB();
+}
+function applyVB(){ const v = S.vb; if (v) $('svg').setAttribute('viewBox', `${v.x} ${v.y} ${v.w} ${v.h}`); }
+function zoomAt(f, cx, cy){
+  const v = S.vb; if (!v) return;
+  const nw = Math.min(Math.max(v.w * f, 20), 60000), k = nw / v.w;
+  S.vb = { x: cx - (cx - v.x) * k, y: cy - (cy - v.y) * k, w: nw, h: v.h * k };
+  applyVB();
+}
+function clientToWorld(ev){
+  const r = $('svg').getBoundingClientRect(), v = S.vb;
+  const ar = r.width / r.height, var_ = v.w / v.h;
+  // preserveAspectRatio xMidYMid meet
+  let scale, ox = 0, oy = 0;
+  if (ar > var_){ scale = r.height / v.h; ox = (r.width - v.w*scale)/2; } else { scale = r.width / v.w; oy = (r.height - v.h*scale)/2; }
+  return [ v.x + (ev.clientX - r.left - ox) / scale, v.y + (ev.clientY - r.top - oy) / scale, scale ];
+}
+(function setupPanZoom(){
+  const vp = $('viewport'); let drag = null;
+  vp.addEventListener('wheel', ev => { ev.preventDefault(); const [x,y] = clientToWorld(ev); zoomAt(Math.exp(ev.deltaY * 0.0015), x, y); }, { passive:false });
+  vp.addEventListener('pointerdown', ev => { if (ev.button !== 0) return; drag = { x:ev.clientX, y:ev.clientY, vb:Object.assign({}, S.vb), moved:false, target:ev.target, shift:ev.shiftKey }; vp.setPointerCapture(ev.pointerId); });
+  vp.addEventListener('pointermove', ev => {
+    if (!drag) return;
+    const dx = ev.clientX - drag.x, dy = ev.clientY - drag.y;
+    if (!drag.moved && Math.hypot(dx,dy) > 4){ drag.moved = true; vp.classList.add('dragging'); }
+    if (drag.moved){ const [, , scale] = clientToWorld(ev); S.vb = Object.assign({}, drag.vb, { x: drag.vb.x - dx/scale, y: drag.vb.y - dy/scale }); applyVB(); }
+  });
+  vp.addEventListener('pointerup', ev => {
+    if (!drag) return; vp.classList.remove('dragging');
+    if (!drag.moved){
+      const t = drag.target.closest ? drag.target.closest('[data-pid]') : null;
+      if (t) togglePiece(+t.getAttribute('data-pid'), drag.shift);
+      else if (!drag.shift){ S.selected.clear(); renderSelection(); }
+    }
+    drag = null;
+  });
+  $('zoomIn').onclick = () => { const v = S.vb; zoomAt(0.7, v.x + v.w/2, v.y + v.h/2); };
+  $('zoomOut').onclick = () => { const v = S.vb; zoomAt(1/0.7, v.x + v.w/2, v.y + v.h/2); };
+  $('zoomFit').onclick = fitView;
+  window.addEventListener('resize', () => { if (S.vb) fitView(); });
+  document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)){ S.selected.clear(); renderSelection(); } });
+})();
+
+function togglePiece(id, add){
+  if (add){ if (S.selected.has(id)) S.selected.delete(id); else S.selected.add(id); }
+  else { const only = S.selected.size === 1 && S.selected.has(id); S.selected.clear(); if (!only) S.selected.add(id); }
+  renderSelection();
+  const row = document.querySelector(`#pieceRows tr[data-pid="${id}"]`); if (row && S.selected.has(id)) row.scrollIntoView({ block:'nearest' });
+}
+
+/* ---------- render: panel ---------- */
+function renderPanel(svg){
+  const lead = css('--lead'), pen = css('--pen');
+  const gAll = el('g', {}, svg);
+  // zones guide lines
+  const nz = S.settings.zones;
+  if (nz > 1 && S.pieces.length){
+    let y0=Infinity,y1=-Infinity,x0=Infinity,x1=-Infinity; for (const p of S.pieces){ y0=Math.min(y0,p.bb.y0); y1=Math.max(y1,p.bb.y1); x0=Math.min(x0,p.bb.x0); x1=Math.max(x1,p.bb.x1); }
+    const zh = (y1 - y0) / nz;
+    for (let z = 0; z < nz; z++){
+      const yt = y1 - z*zh;
+      if (z > 0) el('line', { x1:x0-30, x2:x1+30, y1:-yt, y2:-yt, stroke:css('--muted'), 'stroke-dasharray':'8 6', 'stroke-width':1, 'vector-effect':'non-scaling-stroke' }, gAll);
+      const t = el('text', { x:x0-14, y:-(yt - zh/2), 'text-anchor':'end', 'dominant-baseline':'middle', 'font-family':'IBM Plex Sans Condensed, sans-serif', 'font-weight':600, 'font-size':Math.max(18, Math.min(60, zh*0.08)), fill:css('--muted') }, gAll);
+      t.textContent = String.fromCharCode(65+z);
+    }
+  }
+  if (S.info && S.info.frame && S.info.frameIgnored){
+    el('path', { d:ringsD([S.info.frame]), fill:'none', stroke:css('--muted'), 'stroke-dasharray':'4 4', 'stroke-width':1, 'vector-effect':'non-scaling-stroke' }, gAll);
+  }
+  S.pieces.forEach((p, i) => {
+    const g = glassBy(p.glass);
+    const grp = el('g', { 'data-pid':i, style:'cursor:pointer' }, gAll);
+    el('path', { d:ringsD([p.outer, ...p.holes]), 'fill-rule':'evenodd', fill: g ? g.color : css('--paper'), 'fill-opacity': g ? 0.42 : 1, stroke:lead, 'stroke-width':1.2, 'vector-effect':'non-scaling-stroke', class:'pc' }, grp);
+    el('path', { d:polyD(S.ann[i].paths), fill:'none', stroke:pen, 'stroke-width':Math.max(0.35, S.ann[i].h*0.09), 'stroke-linecap':'round', 'stroke-linejoin':'round', 'pointer-events':'none' }, grp);
+  });
+  // open chains (warnings)
+  if (S.info && S.info.openChains && S.info.openChains.length){
+    el('path', { d:polyD(S.info.openChains), fill:'none', stroke:css('--err'), 'stroke-width':2.5, 'vector-effect':'non-scaling-stroke', 'stroke-dasharray':'6 3' }, gAll);
+  }
+  el('g', { id:'selLayer', 'pointer-events':'none' }, svg);
+}
+function renderSelection(){
+  const layer = $('selLayer');
+  if (layer){
+    layer.innerHTML = '';
+    const sel = css('--sel');
+    if (S.view === 'panel'){
+      for (const id of S.selected){ const p = S.pieces[id]; if (!p) continue; el('path', { d:ringsD([p.outer, ...p.holes]), fill:sel, 'fill-opacity':0.18, stroke:sel, 'stroke-width':3.2, 'vector-effect':'non-scaling-stroke' }, layer); }
+    } else if (S.nest){
+      S.nest.sheets.forEach((s, k) => { for (const pl of s.placements){ if (!S.selected.has(pl.id)) continue; const p = S.pieces[pl.id]; el('path', { d:ringsD([p.outer, ...p.holes], r => sheetXf(r, pl, k)), fill:sel, 'fill-opacity':0.18, stroke:sel, 'stroke-width':3.2, 'vector-effect':'non-scaling-stroke' }, layer); } });
+    }
+  }
+  $('selCount').textContent = S.selected.size;
+  document.querySelectorAll('#pieceRows tr').forEach(tr => tr.classList.toggle('sel', S.selected.has(+tr.dataset.pid)));
+  // preset selection controls with common value
+  const ids = [...S.selected];
+  if (ids.length){
+    const gs = new Set(ids.map(i => S.pieces[i].glass)); $('selGlass').value = gs.size === 1 ? [...gs][0] : '__keep';
+    const rs = new Set(ids.map(i => String(S.pieces[i].grain == null ? 'inherit' : S.pieces[i].grain))); $('selGrain').value = rs.size === 1 ? [...rs][0] : '__keep';
+  }
+}
+
+/* ---------- render: sheets ---------- */
+const SHEET_GAP = 300;
+function sheetOffset(k){ return k * (S.nestOpts.W + SHEET_GAP); }
+function sheetStats(s){
+  const W = S.nestOpts.W, L = S.nestOpts.L;
+  const area = s.placements.reduce((t, pl) => t + S.pieces[pl.id].area, 0);
+  const rest = Math.max(0, L - s.usedLength);
+  return { W, L, used:s.usedLength, rest, area, fillUsed: area / (W * s.usedLength), restArea: W * rest };
+}
+const mmf = v => Math.round(v).toLocaleString('fr-FR');
+const m2f = a => (a/1e6).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2});
+function sheetXf(pts, pl, k){
+  // same orientation as the exported file: rotated 180° so packing starts at the feed edge (top of the sheet)
+  const W = S.nestOpts.W, L = S.nestOpts.L, ox = sheetOffset(k);
+  return VC.xform(pts, pl).map(q => [ox + W - q[0], L - q[1]]);
+}
+function dim(g, x1, y1, x2, y2, off, label, vertical){
+  // cote: extension lines, dimension line with ticks, label; off = offset (svg units) perpendicular
+  const c = css('--muted'), ink = css('--ink');
+  const sw = { stroke:c, 'stroke-width':1, 'vector-effect':'non-scaling-stroke', fill:'none' };
+  let a1, a2;
+  if (vertical){ a1 = [x1 + off, y1]; a2 = [x2 + off, y2]; el('path', Object.assign({ d:`M${x1 + Math.sign(off)*4} ${y1}H${x1 + off + Math.sign(off)*8}M${x2 + Math.sign(off)*4} ${y2}H${x2 + off + Math.sign(off)*8}` }, sw), g); }
+  else { a1 = [x1, y1 + off]; a2 = [x2, y2 + off]; el('path', Object.assign({ d:`M${x1} ${y1 + Math.sign(off)*4}V${y1 + off + Math.sign(off)*8}M${x2} ${y2 + Math.sign(off)*4}V${y2 + off + Math.sign(off)*8}` }, sw), g); }
+  const tk = 7;
+  el('path', Object.assign({ d:`M${a1[0]} ${a1[1]}L${a2[0]} ${a2[1]}M${a1[0]-tk} ${a1[1]+tk}L${a1[0]+tk} ${a1[1]-tk}M${a2[0]-tk} ${a2[1]+tk}L${a2[0]+tk} ${a2[1]-tk}` }, sw), g);
+  const mx = (a1[0] + a2[0]) / 2, my = (a1[1] + a2[1]) / 2;
+  const len = Math.hypot(a2[0]-a1[0], a2[1]-a1[1]);
+  const fs = Math.max(11, Math.min(19, len / 9));
+  const t = el('text', { x:mx, y:my, 'text-anchor':'middle', fill:ink, 'font-size':fs, 'font-family':'IBM Plex Mono, monospace', 'paint-order':'stroke', stroke:css('--board'), 'stroke-width':5, 'stroke-linejoin':'round' }, g);
+  if (vertical){ const d = off < 0 ? -10 : 10; t.setAttribute('transform', `rotate(-90 ${mx + d} ${my})`); t.setAttribute('x', mx + d); t.setAttribute('dominant-baseline', off < 0 ? 'text-after-edge' : 'text-before-edge'); }
+  else { t.setAttribute('y', my - 8); }
+  t.textContent = label;
+}
+function renderSheets(svg){
+  if (!S.nest) return;
+  const defs = el('defs', {}, svg);
+  const pat = el('pattern', { id:'hatch', width:14, height:14, patternUnits:'userSpaceOnUse', patternTransform:'rotate(45)' }, defs);
+  el('rect', { width:14, height:14, fill:css('--accent-soft') }, pat);
+  el('line', { x1:0, y1:0, x2:0, y2:14, stroke:css('--accent'), 'stroke-width':2, 'stroke-opacity':0.45 }, pat);
+  const W = S.nestOpts.W, L = S.nestOpts.L;
+  const cut = css('--cut'), pen = css('--pen');
+  S.nest.sheets.forEach((s, k) => {
+    const ox = sheetOffset(k);
+    const g = el('g', {}, svg);
+    const st = sheetStats(s), muted = css('--muted'), ink = css('--ink');
+    el('rect', { x:ox, y:-L, width:W, height:L, fill:css('--paper'), stroke:css('--paper-edge'), 'stroke-width':1, 'vector-effect':'non-scaling-stroke' }, g);
+    const yUsed = -L + st.used; // svg y of the end of the used part
+    // remaining material (bottom of the sheet)
+    if (st.rest >= 1){
+      el('rect', { x:ox, y:yUsed, width:W, height:st.rest, fill:'url(#hatch)', stroke:'none' }, g);
+      const big = st.rest >= 60;
+      const lt = el('text', { x: big ? ox + W/2 : ox + W + 70, y: big ? yUsed + st.rest/2 : yUsed + st.rest/2, 'text-anchor': big ? 'middle' : 'start', 'dominant-baseline':'middle', fill:ink, 'font-size': big ? 24 : 16, 'font-family':'IBM Plex Sans Condensed, sans-serif', 'font-weight':600 }, g);
+      if (big){ lt.textContent = `Reste ${mmf(W)} × ${mmf(st.rest)} mm`; const l2 = el('text', { x:ox + W/2, y:yUsed + st.rest/2 + 30, 'text-anchor':'middle', 'dominant-baseline':'middle', fill:muted, 'font-size':17, 'font-family':'IBM Plex Mono, monospace' }, g); l2.textContent = `${m2f(st.restArea)} m² libres`; }
+    }
+    el('line', { x1:ox, x2:ox+W, y1:yUsed, y2:yUsed, stroke:muted, 'stroke-dasharray':'10 6', 'stroke-width':1, 'vector-effect':'non-scaling-stroke' }, g);
+    // dimension lines (cotes)
+    dim(g, ox, -L, ox + W, -L, -34, `${mmf(W)} mm`);                  // width, above
+    dim(g, ox, 0, ox, -L, -40, `${mmf(L)} mm`, true);                  // total length, left
+    dim(g, ox + W, -L, ox + W, yUsed, 40, `${mmf(st.used)} mm utilisés`, true); // used, right
+    if (st.rest >= 30) dim(g, ox + W, yUsed, ox + W, 0, 40, `reste ${mmf(st.rest)} mm`, true);
+    const t = el('text', { x:ox, y:-L-112, fill:ink, 'font-size':26, 'font-family':'IBM Plex Sans Condensed, sans-serif', 'font-weight':600 }, g);
+    t.textContent = `Feuille ${k+1} · ${mmf(W)} × ${mmf(L)} mm`;
+    const t3 = el('text', { x:ox, y:-L-84, fill:muted, 'font-size':17, 'font-family':'IBM Plex Mono, monospace' }, g);
+    t3.textContent = `${s.placements.length} pièces · remplissage ${Math.round(st.fillUsed*100)} % de la partie utilisée`;
+    const t2 = el('text', { x:ox+W-6, y:-L+18, 'text-anchor':'end', fill:muted, 'font-size':13, 'font-family':'IBM Plex Mono, monospace' }, g);
+    t2.textContent = '↑ entrée de la machine';
+    for (const pl of s.placements){
+      const p = S.pieces[pl.id];
+      const gp = el('g', { 'data-pid':pl.id, style:'cursor:pointer' }, g);
+      const gl = glassBy(p.glass);
+      el('path', { d:ringsD([p.outer, ...p.holes], r => sheetXf(r, pl, k)), 'fill-rule':'evenodd', fill: gl ? gl.color : css('--paper'), 'fill-opacity': gl ? 0.18 : 1, stroke:cut, 'stroke-width':1.3, 'vector-effect':'non-scaling-stroke' }, gp);
+      el('path', { d:polyD(S.ann[pl.id].paths, r => sheetXf(r, pl, k)), fill:'none', stroke:pen, 'stroke-width':Math.max(0.35, S.ann[pl.id].h*0.09), 'stroke-linecap':'round', 'stroke-linejoin':'round', 'pointer-events':'none' }, gp);
+    }
+  });
+  el('g', { id:'selLayer', 'pointer-events':'none' }, svg);
+}
+
+function renderStage(){
+  const svg = $('svg'); svg.innerHTML = '';
+  if (S.view === 'panel') renderPanel(svg); else renderSheets(svg);
+  applyVB(); renderSelection();
+  // banner
+  const b = $('banner');
+  if (S.view === 'sheets' && !S.nest){ b.hidden = false; b.innerHTML = '<b>Pas encore d\'imbrication.</b> Réglez la feuille puis cliquez « Imbriquer les pièces ».'; }
+  else if (S.view === 'sheets' && S.nestStale){ b.hidden = false; b.innerHTML = '<b>Imbrication à refaire :</b> les pièces ou les réglages ont changé depuis.'; }
+  else if (S.isSample && S.view === 'panel'){ b.hidden = false; b.innerHTML = '<b>Panneau d\'exemple.</b> Ouvrez le DXF exporté de Fusion 360 (esquisse des pièces, plomb déjà retiré) pour travailler sur le vôtre.'; }
+  else b.hidden = true;
+  // status
+  const st = $('status');
+  const small = S.ann.filter(a => !a.fits).length;
+  let html = `<span><b>${S.pieces.length}</b> pièces</span>`;
+  const nq = S.pieces.reduce((t, p) => t + (p.qty == null ? 1 : p.qty), 0);
+  if (nq !== S.pieces.length && S.settings.mode !== 'fill') html += `<span><b>${nq}</b> gabarits à découper</span>`;
+  const tot = S.pieces.reduce((s,p) => s + p.area, 0);
+  html += `<span>surface <b>${(tot/1e6).toFixed(2)}</b> m²</span>`;
+  if (small) html += `<span style="color:var(--warn)"><b>${small}</b> petite(s) pièce(s) : texte au mini</span>`;
+  if (S.nest) html += `<span><b>${S.nest.sheets.length}</b> feuille(s)${S.nestStale ? ' · à refaire' : ''}</span>`;
+  st.innerHTML = html;
+}
+
+/* ---------- sidebar ---------- */
+function renderFileCard(){
+  const I = S.info, box = $('fileMsgs'); box.innerHTML = '';
+  $('fileChip').textContent = S.fileName + (S.isSample ? ' (exemple)' : '');
+  if (!I) return;
+  if (I.error){ box.innerHTML = `<div class="msg err">${esc(I.error)}</div>`; $('dims').textContent = '—'; return; }
+  if (S.pieces.length){
+    let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity; for (const p of S.pieces){ x0=Math.min(x0,p.bb.x0); x1=Math.max(x1,p.bb.x1); y0=Math.min(y0,p.bb.y0); y1=Math.max(y1,p.bb.y1); }
+    $('dims').textContent = `${fmt(x1-x0)} × ${fmt(y1-y0)} mm`;
+  } else $('dims').textContent = '—';
+  const msgs = [];
+  const unitName = { 0:'non précisée (mm supposés)', 1:'pouces', 4:'mm', 5:'cm', 6:'m' }[I.insunits] || ('code ' + I.insunits);
+  if (S.settings.units === 'auto') msgs.push(['', `Unité lue dans le fichier : ${unitName}. Vérifiez les dimensions ci-dessus.`]);
+  if (!S.pieces.length) msgs.push(['err', 'Aucune pièce fermée trouvée. Exportez l\'esquisse qui projette les faces des pièces (contours fermés).']);
+  if (I.openChains && I.openChains.length) msgs.push(['warn', `${I.openChains.length} tracé(s) non fermé(s) ignoré(s), en rouge pointillé sur l'aperçu. Vérifiez l'esquisse dans Fusion.`]);
+  if (I.frameDetected) msgs.push([I.frameIgnored ? 'ok' : 'warn', I.frameIgnored ? 'Contour extérieur du panneau détecté et ignoré (pointillés).' : 'Un contour entoure tout le dessin et est traité comme une pièce.']);
+  const sk = Object.entries(I.skipped || {}).filter(([t]) => !['TEXT','MTEXT','POINT','DIMENSION','VIEWPORT'].includes(t));
+  if (sk.length) msgs.push(['warn', 'Éléments non pris en charge ignorés : ' + sk.map(([t,n]) => `${t} (${n})`).join(', ')]);
+  box.innerHTML = msgs.map(([c,m]) => `<div class="msg ${c}">${esc(m)}</div>`).join('');
+}
+function grainOptions(sel, withInherit, withKeep){
+  sel.innerHTML = (withKeep ? '<option value="__keep">— inchangé —</option>' : '') + (withInherit ? GRAINS : GLASS_GRAINS).map(([v,l]) => `<option value="${v}">${l}</option>`).join('');
+}
+function glassOptionsHTML(withNone, withKeep){
+  return (withKeep ? '<option value="__keep">— inchangé —</option>' : '') + (withNone ? '<option value="">— aucun —</option>' : '') + S.glasses.map(g => `<option value="${escA(g.code)}">${esc(g.code)} · ${esc(g.name || '')}</option>`).join('');
+}
+function renderGlasses(){
+  const box = $('glassList'); box.innerHTML = '';
+  S.glasses.forEach((g, i) => {
+    const row = document.createElement('div'); row.className = 'glass';
+    row.innerHTML = `<input type="color" id="gc${i}" value="${escA(g.color)}" aria-label="Couleur d'affichage">
+      <input type="text" id="gk${i}" class="code" value="${escA(g.code)}" maxlength="6" aria-label="Code gravé sur le gabarit">
+      <input type="text" id="gn${i}" value="${escA(g.name)}" placeholder="Référence / teinte" aria-label="Nom du verre">
+      <select id="gg${i}" aria-label="Veinage par défaut"></select>
+      <button class="iconbtn" type="button" aria-label="Supprimer ce verre" title="Supprimer">✕</button>`;
+    box.appendChild(row);
+    const gg = row.querySelector('select'); grainOptions(gg, false, false); gg.value = g.grain;
+    row.querySelector('#gc'+i).oninput = e => { g.color = e.target.value; changed({ geometry:false }); };
+    row.querySelector('#gk'+i).onchange = e => {
+      const v = e.target.value.trim().toUpperCase().replace(/\s+/g,'');
+      if (!v || (glassBy(v) && glassBy(v) !== g)){ e.target.value = g.code; toast('Ce code est vide ou déjà utilisé.'); return; }
+      S.pieces.forEach(p => { if (p.glass === g.code) p.glass = v; }); g.code = v; changed({ annotations:true });
+    };
+    row.querySelector('#gn'+i).onchange = e => { g.name = e.target.value; changed({ geometry:false }); };
+    gg.onchange = e => { g.grain = e.target.value; changed({ annotations:true }); };
+    row.querySelector('button').onclick = () => { S.pieces.forEach(p => { if (p.glass === g.code) p.glass = ''; }); S.glasses.splice(i,1); changed({ annotations:true }); };
+  });
+  $('glassCount').textContent = S.glasses.length;
+  // selection dropdowns
+  const keepG = $('selGlass').value; $('selGlass').innerHTML = glassOptionsHTML(true, true); $('selGlass').value = keepG || '__keep'; if (!$('selGlass').value) $('selGlass').value = '__keep';
+  $('selByGlass').innerHTML = '<option value="__">Sélectionner par verre…</option>' + '<option value="">— sans verre —</option>' + S.glasses.map(g => `<option value="${escA(g.code)}">${esc(g.code)} · ${esc(g.name||'')}</option>`).join('');
+}
+function renderSummary(){
+  const waste = (+S.settings.waste || 0) / 100;
+  const rows = [];
+  const groups = new Map();
+  for (const p of S.pieces){ const k = p.glass || ''; if (!groups.has(k)) groups.set(k, { n:0, a:0 }); const o = groups.get(k); o.n += p.qty; o.a += p.area * p.qty; }
+  for (const g of S.glasses){ const o = groups.get(g.code) || { n:0, a:0 }; rows.push(`<tr><td><span class="sw" style="background:${escA(g.color)}"></span><span class="pn">${esc(g.code)}</span> ${esc(g.name||'')}</td><td class="num">${o.n}</td><td class="num">${m2(o.a)}</td><td class="num">${m2(o.a*(1+waste))}</td></tr>`); }
+  const none = groups.get('');
+  if (none) rows.push(`<tr><td style="color:var(--warn)">Sans verre</td><td class="num">${none.n}</td><td class="num">${m2(none.a)}</td><td class="num">—</td></tr>`);
+  $('glassSummary').innerHTML = rows.join('') || '<tr><td colspan="4" class="note">Ajoutez vos verres ci-dessus.</td></tr>';
+}
+function natCmp(a, b){ return a.localeCompare(b, 'fr', { numeric:true }); }
+function renderPieces(){
+  const order = S.pieces.map((p,i) => i).sort((a,b) => natCmp(S.pieces[a].num, S.pieces[b].num));
+  const gOpts = glassOptionsHTML(true, false);
+  const rOpts = GRAINS.map(([v,l]) => `<option value="${v}">${l}</option>`).join('');
+  $('pieceRows').innerHTML = order.map(i => {
+    const p = S.pieces[i], a = S.ann[i];
+    return `<tr data-pid="${i}"><td class="pn">${esc(p.num)}</td><td><select data-k="glass" aria-label="Verre de ${escA(p.num)}">${gOpts}</select></td><td><select data-k="grain" aria-label="Veinage de ${escA(p.num)}">${rOpts}</select></td><td class="num"><input class="qty" type="number" min="0" max="999" step="1" value="${p.qty}" aria-label="Exemplaires de ${escA(p.num)}"></td><td class="num">${(p.area/100).toFixed(0)}</td><td>${a && !a.fits ? '<span class="pill warn" title="Texte réduit au minimum">petit</span>' : ''}</td></tr>`;
+  }).join('');
+  document.querySelectorAll('#pieceRows tr').forEach(tr => {
+    const p = S.pieces[+tr.dataset.pid];
+    const [sg, sr] = tr.querySelectorAll('select');
+    sg.value = p.glass || ''; sr.value = String(p.grain == null ? 'inherit' : p.grain);
+    sg.onchange = () => { p.glass = sg.value; changed({ annotations:true }); };
+    const qi = tr.querySelector('input.qty');
+    qi.onchange = () => { const v = Math.max(0, Math.min(999, parseInt(qi.value, 10) || 0)); p.qty = v; changed({ nest:true }); };
+    sr.onchange = () => { p.grain = sr.value; changed({ annotations:true }); };
+    tr.onclick = ev => { if (ev.target.tagName === 'SELECT' || ev.target.tagName === 'INPUT') return; togglePiece(p.id, ev.shiftKey); };
+  });
+  $('pieceCount').textContent = S.pieces.length;
+}
+function renderSettings(){
+  const st = S.settings;
+  $('units').value = st.units; $('ignoreFrame').checked = !!st.ignoreFrame; $('zones').value = String(st.zones); $('prefix').value = st.prefix || '';
+  $('textH').value = st.textH; $('minH').value = st.minH; $('showGlass').checked = !!st.showGlass; $('showGrain').checked = !!st.showGrain;
+  $('sheetW').value = st.W; $('sheetL').value = st.L; $('margin').value = st.margin; $('spacing').value = st.spacing; $('res').value = String(st.res); $('rots').value = String(st.rots); $('waste').value = st.waste;
+  $('prefix').disabled = st.zones > 1;
+  $('mode').value = st.mode || 'nest'; $('fillHint').hidden = st.mode !== 'fill'; $('qtyHint').hidden = st.mode === 'fill';
+  if (!$('runNest').disabled) $('runNest').textContent = runLabel();
+}
+function renderNestMsgs(){
+  const box = $('nestMsgs'); box.innerHTML = '';
+  if (!S.nest) return;
+  const msgs = [];
+  if (S.nestStale) msgs.push(['warn', 'Les pièces ou les réglages ont changé : relancez l\'imbrication avant d\'exporter.']);
+  else if (S.nest.fill){
+    const cnt = copyCounts(); const s0 = S.nest.sheets[0];
+    msgs.push(['ok', s0 ? `Feuille remplie : ${s0.placements.length} gabarits, reste ${mmf(S.nestOpts.W)} × ${mmf(sheetStats(s0).rest)} mm — ` + Object.keys(cnt).sort((a,b) => natCmp(S.pieces[a].num, S.pieces[b].num)).map(id => `n° ${S.pieces[id].num} : ${cnt[id]} ex.`).join(', ') : 'Aucune copie n\'a pu être placée.']);
+  }
+  else { const tot = S.nest.sheets.reduce((t, s) => t + s.placements.length, 0); msgs.push(['ok', `${tot} gabarit(s) sur ${S.nest.sheets.length} feuille(s) de ${mmf(S.nestOpts.W)} × ${mmf(S.nestOpts.L)} mm : ` + S.nest.sheets.map((s,k) => { const st = sheetStats(s); return `F${k+1} ${s.placements.length} pcs, reste ${mmf(st.W)} × ${mmf(st.rest)} mm`; }).join(' · ')]); }
+  if (S.nest.tooBig.length) msgs.push(['err', 'Trop grandes pour la feuille : ' + S.nest.tooBig.map(i => S.pieces[i] ? S.pieces[i].num : i).join(', ') + '. Coupez-les en deux dans Fusion ou élargissez la feuille.']);
+  box.innerHTML = msgs.map(([c,m]) => `<div class="msg ${c}">${esc(m)}</div>`).join('');
+}
+function copyCounts(){ const c = {}; if (S.nest) for (const s of S.nest.sheets) for (const pl of s.placements) c[pl.id] = (c[pl.id] || 0) + 1; return c; }
+function renderAll(){
+  renderSettings(); renderFileCard(); renderGlasses(); renderSummary(); renderPieces(); renderNestMsgs();
+  $('tabSheets').textContent = S.nest ? `Feuilles (${S.nest.sheets.length})` : 'Feuilles';
+  renderStage();
+}
+function changed(o){
+  o = o || {};
+  if (o.renumber){ VC.numberPieces(S.pieces, { zones:S.settings.zones, prefix:S.settings.prefix }); }
+  if (o.annotations || o.renumber) refreshAnnotations();
+  if (o.annotations || o.renumber || o.nest){ if (S.nest) S.nestStale = true; }
+  persist();
+  renderAll();
+}
+
+/* ---------- controls ---------- */
+function bindSetting(id, key, opts){
+  opts = opts || {};
+  const e = $(id);
+  e.addEventListener('change', () => {
+    let v = e.type === 'checkbox' ? e.checked : e.value;
+    if (opts.num) { v = +v; if (!isFinite(v)) { renderSettings(); return; } }
+    if (opts.int) v = parseInt(v, 10);
+    S.settings[key] = v;
+    if (opts.reload){ loadCurrent(true); persist(); return; }
+    changed(opts);
+  });
+}
+bindSetting('units','units',{ reload:true });
+bindSetting('ignoreFrame','ignoreFrame',{ reload:true });
+bindSetting('zones','zones',{ int:true, renumber:true });
+bindSetting('prefix','prefix',{ renumber:true });
+bindSetting('textH','textH',{ num:true, annotations:true });
+bindSetting('minH','minH',{ num:true, annotations:true });
+bindSetting('showGlass','showGlass',{ annotations:true });
+bindSetting('showGrain','showGrain',{ annotations:true });
+['sheetW:W','sheetL:L','margin:margin','spacing:spacing'].forEach(s => { const [id,k] = s.split(':'); bindSetting(id,k,{ num:true, nest:true }); });
+bindSetting('res','res',{ num:true, nest:true });
+bindSetting('rots','rots',{ int:true, nest:true });
+bindSetting('waste','waste',{ num:true });
+bindSetting('mode','mode',{ nest:true });
+function runLabel(){ return S.settings.mode === 'fill' ? 'Remplir la feuille' : 'Imbriquer les pièces'; }
+
+$('addGlass').onclick = () => {
+  const saved = S.glasses.length;
+  S.glasses.push({ code:nextGlassCode(), name:'', color:PALETTE[saved % PALETTE.length], grain:'none' });
+  changed({});
+  const inp = $('gn' + saved); if (inp) inp.focus();
+};
+grainOptions($('selGrain'), true, true);
+$('applySel').onclick = () => {
+  if (!S.selected.size){ toast('Sélectionnez d\'abord une ou plusieurs pièces.'); return; }
+  const g = $('selGlass').value, r = $('selGrain').value;
+  const qv = $('selQty').value.trim(); const qn = qv === '' ? null : Math.max(0, Math.min(999, parseInt(qv, 10) || 0));
+  for (const id of S.selected){ const p = S.pieces[id]; if (g !== '__keep') p.glass = g; if (r !== '__keep') p.grain = r; if (qn != null) p.qty = qn; }
+  $('selQty').value = '';
+  toast(`${S.selected.size} pièce(s) mise(s) à jour.`);
+  changed({ annotations:true });
+};
+$('selAll').onclick = () => { S.pieces.forEach(p => S.selected.add(p.id)); renderSelection(); };
+$('selNone').onclick = () => { S.selected.clear(); renderSelection(); };
+$('selByGlass').onchange = e => {
+  const v = e.target.value; if (v === '__') return;
+  S.selected.clear(); S.pieces.forEach(p => { if ((p.glass || '') === v) S.selected.add(p.id); });
+  e.target.value = '__'; renderSelection();
+};
+function setView(v){
+  S.view = v; $('tabPanel').setAttribute('aria-selected', v === 'panel'); $('tabSheets').setAttribute('aria-selected', v === 'sheets');
+  renderStage(); fitView();
+}
+$('tabPanel').onclick = () => setView('panel');
+$('tabSheets').onclick = () => setView('sheets');
+
+/* ---------- file loading ---------- */
+$('dxfInput').addEventListener('change', e => {
+  const f = e.target.files[0]; if (!f) return;
+  const rd = new FileReader();
+  rd.onload = () => {
+    S.dxfText = String(rd.result); S.fileName = f.name; S.isSample = false;
+    const saved = lsGet(LS_PREFIX + 'proj:' + f.name);
+    if (saved){ S.settings = Object.assign({}, DEFAULT_SETTINGS, saved.settings || {}); S.glasses = saved.glasses || []; }
+    else { S.settings = Object.assign({}, DEFAULT_SETTINGS); S.glasses = lsGet(LS_PREFIX + 'glasses') || []; }
+    loadCurrent(false);
+    if (saved && saved.assign){ applyAssignments(saved.assign); refreshAnnotations(); renderAll(); toast('Projet retrouvé : verres et veinages rétablis.'); }
+    else toast(`${S.pieces.length} pièces lues dans ${f.name}.`);
+    setView('panel');
+  };
+  rd.onerror = () => toast('Impossible de lire ce fichier.');
+  rd.readAsText(f);
+  e.target.value = '';
+});
+$('saveProject').onclick = () => {
+  const proj = { app:'gabarits-vitrail', version:1, fileName:S.fileName, dxf:S.dxfText, settings:S.settings, glasses:S.glasses,
+    assign:S.pieces.map(p => ({ x:+p.label[0].toFixed(2), y:+p.label[1].toFixed(2), glass:p.glass, grain:p.grain, qty:p.qty })) };
+  saveFile(baseName() + '_projet.json', JSON.stringify(proj));
+};
+$('projInput').addEventListener('change', e => {
+  const f = e.target.files[0]; if (!f) return;
+  const rd = new FileReader();
+  rd.onload = () => {
+    try {
+      const pj = JSON.parse(String(rd.result));
+      if (pj.app !== 'gabarits-vitrail' || !pj.dxf) throw new Error('format');
+      S.dxfText = pj.dxf; S.fileName = pj.fileName || f.name; S.isSample = false;
+      S.settings = Object.assign({}, DEFAULT_SETTINGS, pj.settings || {}); S.glasses = pj.glasses || [];
+      loadCurrent(false); applyAssignments(pj.assign || []); refreshAnnotations(); persist(); renderAll(); setView('panel');
+      toast('Projet chargé.');
+    } catch (err) { toast('Ce fichier n\'est pas un projet Gabarits Vitrail.'); }
+  };
+  rd.readAsText(f); e.target.value = '';
+});
+
+/* ---------- nesting (worker) ---------- */
+let worker = null;
+function makeWorker(){
+  try {
+    const src = $('coreScript').textContent + `
+      self.onmessage = e => { const d = e.data; const fn = d.opts.fill ? VC.fillBest : VC.nestBest; const r = fn(d.items, d.opts, p => self.postMessage({ progress:p })); self.postMessage({ done:r }); };`;
+    return new Worker(URL.createObjectURL(new Blob([src], { type:'text/javascript' })));
+  } catch (e) { return null; }
+}
+$('runNest').onclick = () => {
+  if (!S.pieces.length) return;
+  const st = S.settings;
+  const rots = st.rots === 8 ? [0,45,90,135,180,225,270,315] : st.rots === 1 ? [0] : [0,90,180,270];
+  const opts = { W:+st.W, L:+st.L, margin:+st.margin, spacing:+st.spacing, res:+st.res, rotations:rots };
+  const fill = st.mode === 'fill';
+  if (fill) opts.fill = true;
+  const src = fill && S.selected.size ? [...S.selected].map(i => S.pieces[i]) : S.pieces;
+  let items;
+  if (fill) items = src.map(p => ({ id:p.id, rings:[p.outer, ...p.holes] }));
+  else { items = []; for (const p of S.pieces){ const it = { id:p.id, rings:[p.outer, ...p.holes] }; for (let k = 0; k < (p.qty || 0); k++) items.push(it); } }
+  if (!items.length){ toast('Aucune pièce à placer : toutes les quantités sont à 0.'); return; }
+  const btn = $('runNest'), prog = $('nestProg'), bar = prog.firstElementChild;
+  btn.disabled = true; btn.textContent = 'Imbrication en cours…'; prog.hidden = false; bar.style.width = '0%';
+  const finish = r => {
+    S.nest = r; S.nestOpts = opts; S.nestStale = false;
+    btn.disabled = false; btn.textContent = runLabel(); prog.hidden = true;
+    renderAll(); setView('sheets');
+    toast(r.fill ? `${r.sheets[0] ? r.sheets[0].placements.length : 0} gabarits placés sur la feuille.` : `${r.sheets.length} feuille(s) préparée(s).`);
+  };
+  if (worker) worker.terminate();
+  worker = makeWorker();
+  if (worker){
+    worker.onmessage = e => { if (e.data.progress != null) bar.style.width = (e.data.progress*100).toFixed(0) + '%'; else if (e.data.done){ finish(e.data.done); worker.terminate(); worker = null; } };
+    worker.onerror = () => { worker = null; setTimeout(() => finish((opts.fill ? VC.fillBest : VC.nestBest)(items, opts)), 20); };
+    worker.postMessage({ items, opts });
+  } else setTimeout(() => finish((opts.fill ? VC.fillBest : VC.nestBest)(items, opts)), 20);
+};
+
+/* ---------- exports ---------- */
+function baseName(){ return (S.fileName || 'panneau').replace(/\.[^.]+$/, '').replace(/[^\w\-]+/g, '_'); }
+function exportSheetGeometry(k){
+  const s = S.nest.sheets[k], W = S.nestOpts.W, used = s.usedLength;
+  const xf = (pts, pl) => VC.xform(pts, pl).map(q => [W - q[0], used - q[1]]);
+  const cut = [], pen = [];
+  for (const pl of s.placements){
+    const p = S.pieces[pl.id];
+    [p.outer, ...p.holes].forEach(r => cut.push({ pts:xf(r, pl), closed:true, id:pl.id }));
+    S.ann[pl.id].paths.forEach(r => pen.push({ pts:xf(r, pl), closed:false }));
+  }
+  return { cut, pen, W, used };
+}
+/* small crosses in two opposite corners, identical in both separate files, so they line up in Silhouette Studio */
+function regMarks(W, used, margin){
+  const c = Math.max(2.5, Math.min(margin / 2, 5)), a = 1.5, out = [];
+  for (const [x, y] of [[c, c], [W - c, used - c]]){ out.push({ pts:[[x - a, y], [x + a, y]], closed:false }); out.push({ pts:[[x, y - a], [x, y + a]], closed:false }); }
+  return out;
+}
+function sheetSVG(g){
+  const f = v => (Math.round(v*1000)/1000);
+  const d = paths => paths.map(p => 'M' + p.pts.map(q => f(q[0]) + ' ' + f(g.used - q[1])).join('L') + (p.closed ? 'Z' : '')).join('');
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="${g.W}mm" height="${f(g.used)}mm" viewBox="0 0 ${g.W} ${f(g.used)}">\n<g id="DECOUPE" fill="none" stroke="#FF0000" stroke-width="0.3"><path d="${d(g.cut)}"/></g>\n<g id="STYLO" fill="none" stroke="#0000FF" stroke-width="0.3" stroke-linecap="round" stroke-linejoin="round"><path d="${d(g.pen)}"/></g>\n</svg>\n`;
+}
+function panelBounds(){ let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity; for (const p of S.pieces){ x0=Math.min(x0,p.bb.x0); x1=Math.max(x1,p.bb.x1); y0=Math.min(y0,p.bb.y0); y1=Math.max(y1,p.bb.y1); } return { x0, y0, x1, y1 }; }
+function buildCSV(){
+  const sheetOf = {};
+  if (S.nest && !S.nestStale) S.nest.sheets.forEach((s,k) => s.placements.forEach(pl => { const l = sheetOf[pl.id] || (sheetOf[pl.id] = []); if (!l.includes(k+1)) l.push(k+1); }));
+  const q = v => { v = String(v == null ? '' : v); return /[;"\n]/.test(v) ? '"' + v.replace(/"/g,'""') + '"' : v; };
+  const n = v => String(v).replace('.', ',');
+  const fillMode = !!(S.nest && !S.nestStale && S.nest.fill), cc = copyCounts();
+  const qty = p => (S.nest && !S.nestStale) ? (cc[p.id] || 0) : (p.qty == null ? 1 : p.qty);
+  const lines = [['Numéro','Zone','Code verre','Verre','Veinage','Surface (cm²)','Largeur (mm)','Hauteur (mm)','Feuille','Exemplaires'].join(';')];
+  const order = S.pieces.slice().sort((a,b) => natCmp(a.num, b.num)).filter(p => qty(p) > 0);
+  for (const p of order){
+    const g = glassBy(p.glass); const gr = grainOf(p);
+    lines.push([p.num, S.settings.zones > 1 ? String.fromCharCode(65 + (p.zone||0)) : '', p.glass || '', g ? g.name : '', gr == null ? 'aucun' : grainLabel(String(gr)), n((p.area/100).toFixed(1)), n((p.bb.x1-p.bb.x0).toFixed(1)), n((p.bb.y1-p.bb.y0).toFixed(1)), (sheetOf[p.id] || []).join(', '), qty(p)].map(q).join(';'));
+  }
+  lines.push('');
+  const waste = (+S.settings.waste || 0);
+  lines.push(['Code verre','Verre','Pièces','Surface (m²)',`À prévoir avec ${waste} % de chute (m²)`].join(';'));
+  const groups = new Map(); for (const p of S.pieces){ const k = p.glass || ''; const o = groups.get(k) || { n:0, a:0 }; o.n += qty(p); o.a += p.area * qty(p); if (qty(p)) groups.set(k, o); }
+  for (const [k, o] of groups){ const g = glassBy(k); lines.push([k || '(sans verre)', g ? g.name : '', o.n, n((o.a/1e6).toFixed(4)), n((o.a*(1+waste/100)/1e6).toFixed(4))].map(q).join(';')); }
+  return '﻿' + lines.join('\r\n') + '\r\n';
+}
+/* minimal vector PDF, 1:1 */
+function pdfStr(s){
+  let o = '';
+  for (const ch of s){
+    const c = ch.codePointAt(0);
+    if (ch === '(' || ch === ')' || ch === '\\') o += '\\' + ch;
+    else if (c >= 32 && c < 127) o += ch;
+    else if (c === 0x202F || c === 0x2009 || c === 0x00A0) o += ' ';
+    else if (c === 0x2014 || c === 0x2013) o += '\\227';
+    else if (c === 0x2192) o += '->';
+    else if (c >= 160 && c < 256) o += '\\' + c.toString(8).padStart(3,'0');
+    else o += '?';
+  }
+  return o;
+}
+function buildPDF(){
+  const mm = 72/25.4; const b = panelBounds();
+  const M = 25, head = 30;
+  const Wmm = (b.x1 - b.x0) + 2*M, Hmm = (b.y1 - b.y0) + 2*M + head;
+  const X = x => ((x - b.x0 + M) * mm).toFixed(2), Y = y => ((y - b.y0 + M) * mm).toFixed(2);
+  let c = '1 J 1 j\n0 0 0 RG\n' + (0.35*mm).toFixed(3) + ' w\n';
+  for (const p of S.pieces) for (const r of [p.outer, ...p.holes]){ c += r.map((q,i) => X(q[0]) + ' ' + Y(q[1]) + (i ? ' l' : ' m')).join('\n') + '\nh S\n'; }
+  // labels (Helvetica), same size as on the templates
+  c += '0 0 0 rg\n';
+  S.pieces.forEach((p, i) => {
+    const h = S.ann[i].h; const lines = [p.num]; if (p.glass) lines.push(p.glass);
+    const size = h * 1.4 * mm; let y = p.label[1] + (lines.length - 1) * h * 0.75;
+    for (const t of lines){ const w = t.length * 0.6 * size; c += `BT /F1 ${size.toFixed(2)} Tf ${(+X(p.label[0]) - w/2).toFixed(2)} ${(+Y(y) - size*0.35).toFixed(2)} Td (${pdfStr(t)}) Tj ET\n`; y -= h * 1.5; }
+  });
+  // header + 100 mm check bar
+  const topY = (Hmm - 12) * mm;
+  const title = `Carton ${S.fileName} — ${fmt(b.x1-b.x0)} x ${fmt(b.y1-b.y0)} mm — ${S.pieces.length} pièces — IMPRIMER A 100 % (échelle 1:1, sans ajustement à la page)`;
+  c += `BT /F1 ${(4.2*mm).toFixed(2)} Tf ${(M*mm).toFixed(2)} ${topY.toFixed(2)} Td (${pdfStr(title)}) Tj ET\n`;
+  const bx = M*mm, by = (Hmm - 24) * mm;
+  c += `${(0.5*mm).toFixed(3)} w ${bx.toFixed(2)} ${by.toFixed(2)} m ${(bx + 100*mm).toFixed(2)} ${by.toFixed(2)} l S\n`;
+  for (let k = 0; k <= 10; k++){ const tx = bx + k*10*mm, th = (k % 5 === 0 ? 4 : 2) * mm; c += `${tx.toFixed(2)} ${by.toFixed(2)} m ${tx.toFixed(2)} ${(by + th).toFixed(2)} l S\n`; }
+  c += `BT /F1 ${(3.5*mm).toFixed(2)} Tf ${(bx + 104*mm).toFixed(2)} ${(by).toFixed(2)} Td (${pdfStr('Témoin : cette barre doit mesurer 100 mm')}) Tj ET\n`;
+  const objs = [];
+  objs.push('<< /Type /Catalog /Pages 2 0 R >>');
+  objs.push('<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
+  objs.push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${(Wmm*mm).toFixed(2)} ${(Hmm*mm).toFixed(2)}] /UserUnit 1 /Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>`);
+  const bytes = new TextEncoder().encode(c);
+  objs.push(`<< /Length ${bytes.length} >>\nstream\n` + c + '\nendstream');
+  objs.push('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
+  const enc = s => new TextEncoder().encode(s).length;
+  let pos; const offs = [];
+  const parts = ['%PDF-1.4\n'];
+  pos = enc(parts[0]);
+  objs.forEach((o, i) => { offs.push(pos); const s = `${i+1} 0 obj\n${o}\nendobj\n`; parts.push(s); pos += enc(s); });
+  const xref = pos;
+  let x = `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n` + offs.map(o => String(o).padStart(10,'0') + ' 00000 n \n').join('');
+  x += `trailer\n<< /Size ${objs.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
+  parts.push(x);
+  return parts.join('');
+}
+/* zip (store) */
+const CRC_T = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++){ let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(u8){ let c = 0xFFFFFFFF; for (let i = 0; i < u8.length; i++) c = CRC_T[(c ^ u8[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+function buildZip(files){
+  const te = new TextEncoder(); const chunks = []; const central = []; let offset = 0;
+  const d = new Date(); const dt = ((d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1)) & 0xFFFF, dd = (((d.getFullYear() - 1980) << 9) | ((d.getMonth()+1) << 5) | d.getDate()) & 0xFFFF;
+  for (const f of files){
+    const name = te.encode(f.name), data = typeof f.data === 'string' ? te.encode(f.data) : f.data, crc = crc32(data);
+    const h = new DataView(new ArrayBuffer(30));
+    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, 0, true); h.setUint16(10, dt, true); h.setUint16(12, dd, true);
+    h.setUint32(14, crc, true); h.setUint32(18, data.length, true); h.setUint32(22, data.length, true); h.setUint16(26, name.length, true); h.setUint16(28, 0, true);
+    chunks.push(new Uint8Array(h.buffer), name, data);
+    const c = new DataView(new ArrayBuffer(46));
+    c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint16(10, 0, true); c.setUint16(12, dt, true); c.setUint16(14, dd, true);
+    c.setUint32(16, crc, true); c.setUint32(20, data.length, true); c.setUint32(24, data.length, true); c.setUint16(28, name.length, true); c.setUint32(42, offset, true);
+    central.push(new Uint8Array(c.buffer), name);
+    offset += 30 + name.length + data.length;
+  }
+  const cdSize = central.reduce((s, u) => s + u.length, 0);
+  const e = new DataView(new ArrayBuffer(22));
+  e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, cdSize, true); e.setUint32(16, offset, true);
+  return new Blob([...chunks, ...central, new Uint8Array(e.buffer)], { type:'application/zip' });
+}
+function readme(){
+  const n = S.nest ? S.nest.sheets.length : 0;
+  return [
+    'EKAYE GABARITS VITRAIL — ' + S.fileName, '',
+    'Contenu',
+    '  feuille-N.dxf : a ouvrir dans Silhouette Studio (edition gratuite).',
+    '      calque DECOUPE, couleur rouge  -> action "Couper" (lame)',
+    '      calque STYLO,   couleur bleue  -> action "Esquisse" (stylo)',
+    '  calques-separes/ : les memes feuilles en deux fichiers (decoupe / stylo),',
+    '      si Silhouette Studio ne reprend pas les couleurs du DXF.',
+    '      Les deux fichiers portent les memes petites croix de reperage dans deux',
+    '      coins (dans la marge) : superposez-les, puis stylo d\'abord, decoupe ensuite.',
+    '  feuille-N.svg : pour Silhouette Studio Designer Edition et plus.',
+    '  carton.pdf : carton a l\'echelle 1:1 pour la reprographie. Imprimer a 100 %.',
+    '      Verifier la barre temoin de 100 mm sur le tirage.',
+    '  carton.dxf : le panneau complet numerote (pour controle ou decoupe en tuiles).',
+    '  liste-pieces.csv : numeros, verres, veinage, surfaces, feuille (Excel).', '',
+    'Reglages utilises',
+    `  Feuille ${S.nestOpts ? S.nestOpts.W : '-'} x ${S.nestOpts ? S.nestOpts.L : '-'} mm, marge ${S.nestOpts ? S.nestOpts.margin : '-'} mm, espace ${S.nestOpts ? S.nestOpts.spacing : '-'} mm, ${n} feuille(s).`,
+    '  Le haut de chaque feuille correspond a l\'entree de la machine.',
+    ...(S.nest ? S.nest.sheets.map((s, k) => { const st = sheetStats(s); return `  Feuille ${k+1} : ${s.placements.length} pieces, ${Math.round(st.used)} mm utilises, reste ${Math.round(st.W)} x ${Math.round(st.rest)} mm.`; }) : []), '',
+    'Premier essai conseille : decouper une petite feuille et verifier',
+    'une cote au reglet avant de lancer toute la serie.'
+  ].join('\r\n');
+}
+async function saveFile(name, data){
+  const blob = data instanceof Blob ? data : new Blob([data]);
+  let dl = null;
+  try { if (window.claude && window.claude.use) dl = await window.claude.use('downloads'); } catch (e) { dl = null; }
+  if (dl){
+    try { await dl.save({ filename:name, data:blob }); toast('Fichier enregistré : ' + name); }
+    catch (e) { if (e && e.code === 'declined') return; if (e && e.code === 'rate_limited') toast('Une demande d\'enregistrement est déjà ouverte.'); else toast('Enregistrement impossible ici (' + (e && e.code || 'erreur') + ').'); }
+    return;
+  }
+  try { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); toast('Fichier préparé : ' + name); }
+  catch (e) { toast('Le téléchargement n\'est pas disponible dans cette vue.'); }
+}
+$('expCsv').onclick = () => { if (!S.pieces.length) return; saveFile(baseName() + '_liste-pieces.csv', buildCSV()); };
+/* ---------- print-ready PDF of the current view (the viewer frame cannot open the print dialog) ---------- */
+const PT = 72/25.4;
+const NICE = [1, 2, 2.5, 5, 10, 15, 20, 25, 30, 40, 50, 75, 100];
+function niceScale(need){ for (const n of NICE) if (1/n <= need) return n; return Math.ceil(1/need); }
+function pdfPage(wmm, hmm){
+  const pg = { w:wmm, h:hmm, c:'1 J 1 j\n' };
+  pg.color = (rgb, fill) => { pg.c += rgb.map(v => v.toFixed(3)).join(' ') + (fill ? ' rg\n' : ' RG\n'); };
+  pg.width = mm => { pg.c += (mm*PT).toFixed(3) + ' w\n'; };
+  pg.dash = on => { pg.c += on ? `[${(3*PT).toFixed(2)} ${(2*PT).toFixed(2)}] 0 d\n` : '[] 0 d\n'; };
+  pg.poly = (pts, closed) => { if (pts.length < 2) return; pg.c += pts.map((q,i) => (q[0]*PT).toFixed(2) + ' ' + (q[1]*PT).toFixed(2) + (i ? ' l' : ' m')).join('\n') + (closed ? '\nh S\n' : '\nS\n'); };
+  pg.rect = (x, y, w, h, fill) => { pg.c += `${(x*PT).toFixed(2)} ${(y*PT).toFixed(2)} ${(w*PT).toFixed(2)} ${(h*PT).toFixed(2)} re ${fill ? 'f' : 'S'}\n`; };
+  pg.text = (x, y, size, s, opt) => {
+    opt = opt || {}; const pts = size * PT; const w = s.length * 0.52 * pts;
+    const dx = opt.align === 'center' ? -w/2 : opt.align === 'right' ? -w : 0;
+    if (opt.rot){ pg.c += `BT /F1 ${pts.toFixed(2)} Tf 0 1 -1 0 ${(x*PT).toFixed(2)} ${(y*PT + dx).toFixed(2)} Tm (${pdfStr(s)}) Tj ET\n`; }
+    else pg.c += `BT /F1 ${pts.toFixed(2)} Tf ${(x*PT + dx).toFixed(2)} ${(y*PT).toFixed(2)} Td (${pdfStr(s)}) Tj ET\n`;
+  };
+  return pg;
+}
+function pdfFromPages(pages){
+  const objs = ['<< /Type /Catalog /Pages 2 0 R >>', null, '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>'];
+  const kids = [];
+  pages.forEach(pg => {
+    const cIdx = objs.length + 1; objs.push(`<< /Length ${pg.c.length} >>\nstream\n${pg.c}\nendstream`);
+    const pIdx = objs.length + 1; objs.push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${(pg.w*PT).toFixed(2)} ${(pg.h*PT).toFixed(2)}] /Resources << /Font << /F1 3 0 R >> >> /Contents ${cIdx} 0 R >>`);
+    kids.push(pIdx + ' 0 R');
+  });
+  objs[1] = `<< /Type /Pages /Kids [${kids.join(' ')}] /Count ${kids.length} >>`;
+  let out = '%PDF-1.4\n'; const offs = [];
+  objs.forEach((o, i) => { offs.push(out.length); out += `${i+1} 0 obj\n${o}\nendobj\n`; });
+  const xref = out.length;
+  out += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n` + offs.map(o => String(o).padStart(10,'0') + ' 00000 n \n').join('');
+  out += `trailer\n<< /Size ${objs.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
+  return out;
+}
+const RGB_CUT = [0.80, 0.23, 0.15], RGB_PEN = [0.17, 0.34, 0.82], RGB_INK = [0.1, 0.12, 0.15], RGB_MUTED = [0.45, 0.5, 0.55];
+function pdfDim(pg, x1, y1, x2, y2, off, label, vertical, k){
+  // x,y in page mm; off in page mm
+  pg.color(RGB_MUTED); pg.width(0.2); pg.dash(false);
+  const s = Math.sign(off) || 1, t = 1.5;
+  if (vertical){
+    pg.poly([[x1 + s*1, y1], [x1 + off + s*2, y1]]); pg.poly([[x2 + s*1, y2], [x2 + off + s*2, y2]]);
+    const X = x1 + off; pg.poly([[X, y1], [X, y2]]); pg.poly([[X - t, y1 - t], [X + t, y1 + t]]); pg.poly([[X - t, y2 - t], [X + t, y2 + t]]);
+    pg.color(RGB_INK, true); pg.text(X + (off < 0 ? -1.2 : 3.2), (y1 + y2)/2, 2.6, label, { rot:true, align:'center' });
+  } else {
+    pg.poly([[x1, y1 + s*1], [x1, y1 + off + s*2]]); pg.poly([[x2, y2 + s*1], [x2, y2 + off + s*2]]);
+    const Y = y1 + off; pg.poly([[x1, Y], [x2, Y]]); pg.poly([[x1 - t, Y - t], [x1 + t, Y + t]]); pg.poly([[x2 - t, Y - t], [x2 + t, Y + t]]);
+    pg.color(RGB_INK, true); pg.text((x1 + x2)/2, Y + 1.2, 2.6, label, { align:'center' });
+  }
+}
+function paperSize(){ return $('printFmt').value === 'A3' ? [297, 420] : [210, 297]; }
+function header(pg, title, sub){
+  pg.color(RGB_INK, true); pg.text(12, pg.h - 12, 4.2, title);
+  pg.color(RGB_MUTED, true); pg.text(12, pg.h - 17.5, 2.8, sub);
+  pg.text(pg.w - 12, 8, 2.4, 'EKAYE Gabarits Vitrail - ' + new Date().toLocaleDateString('fr-FR'), { align:'right' });
+}
+function buildPrintPDF(){
+  const [PW, PH] = paperSize(); const pages = [];
+  const box = { x0:12, y0:14, x1:PW - 12, y1:PH - 24 }; // drawable area (mm)
+  if (S.view === 'sheets' && S.nest && S.nest.sheets.length){
+    S.nest.sheets.forEach((s, k) => {
+      const st = sheetStats(s), W = st.W, L = st.L;
+      const padL = 14, padR = 16, padT = 12, padB = 4;
+      const need = Math.min((box.x1 - box.x0 - padL - padR) / W, (box.y1 - box.y0 - padT - padB) / L);
+      const N = niceScale(need), sc = 1 / N;
+      const ox = box.x0 + padL + ((box.x1 - box.x0 - padL - padR) - W*sc) / 2, oy = box.y0 + padB + ((box.y1 - box.y0 - padT - padB) - L*sc) / 2;
+      const P = q => [ox + q[0]*sc, oy + q[1]*sc];
+      const pg = pdfPage(PW, PH);
+      header(pg, `Feuille ${k+1} / ${S.nest.sheets.length} - ${mmf(W)} x ${mmf(L)} mm`, `${S.fileName} - ${s.placements.length} pièces - remplissage ${Math.round(st.fillUsed*100)} % - reste ${mmf(W)} x ${mmf(st.rest)} mm (${m2f(st.restArea)} m²) - échelle 1:${N}`);
+      // sheet outline + used limit + remaining zone
+      pg.color(RGB_MUTED); pg.width(0.25); pg.dash(false); pg.rect(ox, oy, W*sc, L*sc);
+      const yU = oy + (L - st.used)*sc;
+      if (st.rest >= 1){
+        pg.color([0.85, 0.93, 0.92], true); pg.rect(ox, oy, W*sc, st.rest*sc, true);
+        pg.color(RGB_MUTED); pg.dash(true); pg.poly([[ox, yU], [ox + W*sc, yU]]); pg.dash(false);
+        if (st.rest*sc > 12){ pg.color(RGB_INK, true); pg.text(ox + W*sc/2, oy + st.rest*sc/2, 3.2, `Reste ${mmf(W)} x ${mmf(st.rest)} mm`, { align:'center' }); }
+      }
+      pg.color(RGB_MUTED, true); pg.text(ox + W*sc - 1, oy + L*sc - 3, 2, 'entrée de la machine', { align:'right' });
+      // pieces
+      for (const pl of s.placements){
+        const p = S.pieces[pl.id];
+        const xf = r => VC.xform(r, pl).map(q => P([W - q[0], L - q[1]]));
+        pg.color(RGB_CUT); pg.width(0.2); [p.outer, ...p.holes].forEach(r => pg.poly(xf(r), true));
+        pg.color(RGB_PEN); pg.width(0.15); S.ann[pl.id].paths.forEach(r => pg.poly(xf(r), false));
+      }
+      // cotes
+      pdfDim(pg, ox, oy + L*sc, ox + W*sc, oy + L*sc, 5, `${mmf(W)} mm`);
+      pdfDim(pg, ox, oy, ox, oy + L*sc, -6, `${mmf(L)} mm`, true);
+      pdfDim(pg, ox + W*sc, oy + L*sc, ox + W*sc, yU, 6, `${mmf(st.used)} mm utilisés`, true);
+      if (st.rest >= 30) pdfDim(pg, ox + W*sc, yU, ox + W*sc, oy, 6, `reste ${mmf(st.rest)} mm`, true);
+      pages.push(pg);
+    });
+  } else {
+    const b = panelBounds(), W = b.x1 - b.x0, H = b.y1 - b.y0;
+    const padL = 14, padT = 12;
+    const need = Math.min((box.x1 - box.x0 - padL - 4) / W, (box.y1 - box.y0 - padT - 4) / H);
+    const N = niceScale(need), sc = 1 / N;
+    const ox = box.x0 + padL + ((box.x1 - box.x0 - padL - 4) - W*sc) / 2, oy = box.y0 + 4 + ((box.y1 - box.y0 - padT - 4) - H*sc) / 2;
+    const P = q => [ox + (q[0] - b.x0)*sc, oy + (q[1] - b.y0)*sc];
+    const pg = pdfPage(PW, PH);
+    const nq = S.pieces.reduce((t, p) => t + (p.qty == null ? 1 : p.qty), 0);
+    header(pg, `Panneau - ${mmf(W)} x ${mmf(H)} mm`, `${S.fileName} - ${S.pieces.length} pièces${nq !== S.pieces.length ? ' (' + nq + ' gabarits)' : ''} - surface ${m2f(S.pieces.reduce((t,p) => t + p.area, 0))} m² - échelle 1:${N}`);
+    pg.color(RGB_INK); pg.width(0.25);
+    for (const p of S.pieces) [p.outer, ...p.holes].forEach(r => pg.poly(r.map(P), true));
+    pg.color(RGB_PEN); pg.width(0.15);
+    S.pieces.forEach((p, i) => S.ann[i].paths.forEach(r => pg.poly(r.map(P), false)));
+    pdfDim(pg, ox, oy + H*sc, ox + W*sc, oy + H*sc, 5, `${mmf(W)} mm`);
+    pdfDim(pg, ox, oy, ox, oy + H*sc, -6, `${mmf(H)} mm`, true);
+    pages.push(pg);
+  }
+  return pdfFromPages(pages);
+}
+const EMBEDDED = !!(window.claude && window.claude.use); // true inside the claude.ai artifact frame
+$('printBtn').onclick = () => {
+  if (!S.pieces.length) return;
+  const what = (S.view === 'sheets' && S.nest) ? 'feuilles' : 'panneau';
+  const name = `${baseName()}_impression-${what}_${$('printFmt').value}.pdf`;
+  const blob = new Blob([latin(buildPrintPDF())], { type:'application/pdf' });
+  if (EMBEDDED){ saveFile(name, blob); toast('PDF prêt : ouvrez-le puis lancez l\'impression (taille réelle / 100 %).'); return; }
+  // standalone: load the PDF in a hidden frame and open the browser print dialog directly
+  const url = URL.createObjectURL(blob);
+  const fr = document.createElement('iframe');
+  fr.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden';
+  fr.src = url; document.body.appendChild(fr);
+  let done = false;
+  const fallback = () => { if (done) return; done = true; const w = window.open(url, '_blank'); if (!w) saveFile(name, blob); toast('PDF ouvert : lancez l\'impression avec Ctrl+P (taille réelle / 100 %).'); };
+  fr.onload = () => { setTimeout(() => { try { fr.contentWindow.focus(); fr.contentWindow.print(); done = true; toast('Fenêtre d\'impression ouverte — choisissez « taille réelle / 100 % ».'); } catch (e) { fallback(); } }, 400); };
+  setTimeout(() => { if (!done) fallback(); }, 6000);
+  setTimeout(() => { fr.remove(); URL.revokeObjectURL(url); }, 120000);
+};
+$('expPdf').onclick = () => { if (!S.pieces.length) return; saveFile(baseName() + '_carton.pdf', new Blob([latin(buildPDF())], { type:'application/pdf' })); };
+function latin(s){ const u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i) & 0xFF; return u; }
+$('expZip').onclick = () => {
+  if (!S.pieces.length) return;
+  if (!S.nest || S.nestStale){ toast('Lancez d\'abord l\'imbrication (section Feuilles).'); $('runNest').focus(); return; }
+  const b = baseName(); const files = [];
+  S.nest.sheets.forEach((s, k) => {
+    const g = exportSheetGeometry(k), n = k + 1;
+    files.push({ name:`${b}_feuille-${n}.dxf`, data:VC.writeDXF([{ name:'DECOUPE', color:1, paths:g.cut }, { name:'STYLO', color:5, paths:g.pen }]) });
+    const reg = regMarks(g.W, g.used, S.nestOpts.margin);
+    files.push({ name:`calques-separes/${b}_feuille-${n}_1-stylo.dxf`, data:VC.writeDXF([{ name:'STYLO', color:5, paths:g.pen.concat(reg) }]) });
+    files.push({ name:`calques-separes/${b}_feuille-${n}_2-decoupe.dxf`, data:VC.writeDXF([{ name:'DECOUPE', color:1, paths:g.cut.concat(reg) }]) });
+    files.push({ name:`${b}_feuille-${n}.svg`, data:sheetSVG(g) });
+  });
+  const cartonPaths = [], cartonPen = [];
+  S.pieces.forEach((p, i) => { [p.outer, ...p.holes].forEach(r => cartonPaths.push({ pts:r, closed:true })); S.ann[i].paths.forEach(r => cartonPen.push({ pts:r, closed:false })); });
+  files.push({ name:`${b}_carton.dxf`, data:VC.writeDXF([{ name:'CONTOURS', color:7, paths:cartonPaths }, { name:'NUMEROS', color:5, paths:cartonPen }]) });
+  files.push({ name:`${b}_carton.pdf`, data:latin(buildPDF()) });
+  files.push({ name:`${b}_liste-pieces.csv`, data:buildCSV() });
+  files.push({ name:'LISEZMOI.txt', data:readme() });
+  saveFile(`${b}_gabarits.zip`, buildZip(files));
+};
+
+/* ---------- utils ---------- */
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c])); }
+const escA = esc;
+function m2(a){ return (a/1e6).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2}) + '\u00a0m²'; }
+function fmt(v){ return Math.round(v).toLocaleString('fr-FR'); }
+
+/* ---------- boot with the example panel ---------- */
+S.glasses = [
+  { code:'V1', name:'Bleu cobalt (exemple)', color:'#3E6FD8', grain:'none' },
+  { code:'V2', name:'Ambre martelé (exemple)', color:'#E0A526', grain:'0' },
+  { code:'V3', name:'Vert opalescent (exemple)', color:'#3FA36B', grain:'90' },
+  { code:'V4', name:'Blanc cathédrale (exemple)', color:'#B8C4CF', grain:'none' }
+];
+loadCurrent(false);
+(function demoAssign(){
+  // medallion petals V1, centre V2, bands alternate V3 / V4
+  let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity; for (const p of S.pieces){ x0=Math.min(x0,p.bb.x0); x1=Math.max(x1,p.bb.x1); y0=Math.min(y0,p.bb.y0); y1=Math.max(y1,p.bb.y1); }
+  const cx = (x0+x1)/2, cy = (y0+y1)/2;
+  for (const p of S.pieces){
+    const d = Math.hypot(p.label[0]-cx, p.label[1]-cy);
+    if (d < 20) p.glass = 'V2'; else if (d < 150) p.glass = 'V1';
+    else p.glass = (Math.abs(p.label[1]-cy) > 330) ? 'V3' : 'V4';
+  }
+  refreshAnnotations();
+})();
+renderAll();
+requestAnimationFrame(fitView);
+})();
+</script>
+</body>
+</html>

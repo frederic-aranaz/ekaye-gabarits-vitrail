@@ -1,0 +1,10 @@
+const { chromium } = require('playwright'); const path=require('path');
+(async()=>{const b=await chromium.launch(); const ctx=await b.newContext({acceptDownloads:true}); const p=await ctx.newPage();
+const errs=[]; p.on('pageerror',e=>errs.push(e.message)); let printed=0;
+await p.exposeFunction('__printed',()=>printed++);
+await p.goto('file://'+path.resolve('index.html')); await p.waitForTimeout(800);
+console.log('title',await p.title(),'pieces',await p.textContent('#pieceCount'));
+await p.click('#runNest'); await p.waitForFunction(()=>!document.getElementById('runNest').disabled); await p.waitForTimeout(300);
+const [dl]=await Promise.all([p.waitForEvent('download'),p.click('#expZip')]); console.log('zip',dl.suggestedFilename());
+await p.click('#printBtn'); await p.waitForTimeout(1500); console.log('iframe',await p.evaluate(()=>document.querySelectorAll('iframe').length), 'toast',await p.textContent('#toast'));
+console.log('errors',errs); await b.close();})();

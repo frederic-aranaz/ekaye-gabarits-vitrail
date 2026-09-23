@@ -1,0 +1,1190 @@
+<title>EKAYE Gabarits Vitrail</title>
+<meta name="description" content="Prépare les gabarits de vitrail : lecture du DXF Fusion 360, numérotation, verre et veinage, imbrication sur feuilles de 60 cm, export DXF stylo/découpe.">
+<link rel="icon" href="https://frederic-aranaz.github.io/icone.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root{
+  /* Palette du Portail EKAYE : neutres chauds, ambre #c9882a pour l'action.
+     La sélection passe en violet : l'ambre étant devenu la couleur des boutons,
+     la garder pour la sélection aurait confondu les deux. */
+  --bg:#F3F0EA; --panel:#FFFFFF; --panel-2:#F8F6F1; --ink:#1E1A14; --muted:#6B6254; --line:#DDD5C8;
+  --accent:#B8781F; --accent-soft:#F4E6CC; --accent-ink:#1A1208;
+  --cut:#CC3B26; --pen:#2B57D0; --sel:#8E3FC4; --lead:#3E372D;
+  --board:#E8E3DA; --paper:#FFFFFF; --paper-edge:#B9AF9F;
+  --ok:#2E7D4F; --warn:#B26A00; --err:#B3261E;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --cond:"IBM Plex Sans Condensed","IBM Plex Sans","Arial Narrow",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#141210; --panel:#1E1B17; --panel-2:#252118; --ink:#EEECE8; --muted:#A99470; --line:#3A3226;
+    --accent:#C9882A; --accent-soft:#3A2A12; --accent-ink:#1A1208;
+    --cut:#FF6A52; --pen:#7FA0FF; --sel:#C58BFF; --lead:#B8AB96;
+    --board:#0F0D0B; --paper:#252118; --paper-edge:#4A3F30;
+    --ok:#5BC08A; --warn:#E3A33D; --err:#FF8A80;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141210; --panel:#1E1B17; --panel-2:#252118; --ink:#EEECE8; --muted:#A99470; --line:#3A3226;
+  --accent:#C9882A; --accent-soft:#3A2A12; --accent-ink:#1A1208;
+  --cut:#FF6A52; --pen:#7FA0FF; --sel:#C58BFF; --lead:#B8AB96;
+  --board:#0F0D0B; --paper:#252118; --paper-edge:#4A3F30;
+  --ok:#5BC08A; --warn:#E3A33D; --err:#FF8A80;
+}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font:14px/1.45 var(--sans);-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+button,input,select{font:inherit;color:inherit}
+.app{display:grid;grid-template-rows:auto 1fr;grid-template-columns:minmax(0,1fr);height:100%;padding-inline:16px;padding-block:12px;gap:12px}
+header.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto;min-width:0;flex:1 1 280px}
+.brand > div{min-width:0}
+.brand svg{flex:none}
+.brand h1{font:600 20px/1.1 var(--cond);letter-spacing:.01em;margin:0}
+.brand p{margin:0;color:var(--muted);font-size:12.5px}
+/* Retour au portail : même emblème, même badge que le bandeau du Portail EKAYE. */
+.portail{display:inline-flex;align-items:center;gap:4px;color:var(--muted);text-decoration:none;border-radius:9px;padding:2px 2px 2px 0}
+.portail:hover{color:var(--ink)}
+.portail:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.portail .marque{width:38px;height:38px;border-radius:8px;display:flex;align-items:center;justify-content:center;background:#141210;border:1px solid rgba(201,136,42,.45)}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--panel);border-radius:6px;padding:7px 12px;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:var(--muted)}
+.btn:focus-visible,select:focus-visible,input:focus-visible,.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn.small{padding:4px 9px;font-size:12.5px}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.filechip{font:12.5px var(--mono);color:var(--muted);max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+main.work{display:grid;grid-template-columns:minmax(0,1fr) 410px;gap:12px;min-height:0}
+.stage{display:grid;grid-template-rows:auto 1fr auto;background:var(--panel);border:1px solid var(--line);border-radius:10px;min-height:0;overflow:hidden}
+.toolbar{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.tabs{display:inline-flex;background:var(--panel-2);border:1px solid var(--line);border-radius:7px;padding:2px}
+.tab{border:0;background:transparent;padding:5px 12px;border-radius:5px;cursor:pointer;color:var(--muted);font-weight:500}
+.tab[aria-selected="true"]{background:var(--panel);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.legend{display:flex;gap:12px;margin-left:auto;font-size:12px;color:var(--muted);align-items:center;flex-wrap:wrap}
+.legend i{display:inline-block;width:18px;height:0;border-top:2px solid;vertical-align:middle;margin-right:5px}
+.zoom{display:inline-flex;gap:4px}
+.viewport{position:relative;background:var(--board);min-height:0;overflow:hidden;touch-action:none;cursor:grab}
+.viewport.dragging{cursor:grabbing}
+.viewport svg{width:100%;height:100%;display:block}
+.banner{position:absolute;left:12px;top:12px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:12.5px;max-width:min(420px,calc(100% - 24px));box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.banner b{font-weight:600}
+.status{display:flex;gap:16px;padding:7px 12px;border-top:1px solid var(--line);font:12px var(--mono);color:var(--muted);flex-wrap:wrap}
+.status b{color:var(--ink);font-weight:500}
+aside.side{overflow:auto;display:flex;flex-direction:column;gap:10px;min-height:0;padding-bottom:20px}
+section.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+section.card h2{font:600 13px/1.2 var(--cond);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 10px;display:flex;align-items:center;gap:8px}
+section.card h2 .count{font:500 11.5px var(--mono);letter-spacing:0;text-transform:none;background:var(--panel-2);border:1px solid var(--line);border-radius:10px;padding:0 7px;color:var(--ink)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 10px}
+.field{display:flex;flex-direction:column;gap:3px;min-width:0}
+.field label,.lbl{font-size:12px;color:var(--muted)}
+.field input,.field select,select.inline,input.inline{border:1px solid var(--line);background:var(--panel-2);border-radius:6px;padding:6px 8px;min-width:0;width:100%}
+.check{display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer}
+.check input{accent-color:var(--accent);width:16px;height:16px}
+.stack{display:flex;flex-direction:column;gap:8px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.note{font-size:12.5px;color:var(--muted);margin:0}
+.dims{font:500 13px var(--mono);font-variant-numeric:tabular-nums}
+.msg{font-size:12.5px;border-radius:6px;padding:6px 9px;border:1px solid var(--line);background:var(--panel-2)}
+.msg.warn{border-color:color-mix(in srgb,var(--warn) 45%,var(--line));color:var(--warn)}
+.msg.err{border-color:color-mix(in srgb,var(--err) 45%,var(--line));color:var(--err)}
+.msg.ok{border-color:color-mix(in srgb,var(--ok) 45%,var(--line));color:var(--ok)}
+.glasses{display:flex;flex-direction:column;gap:6px}
+.glass{display:grid;grid-template-columns:28px 52px minmax(0,1fr) 116px 24px;gap:6px;align-items:center}
+.glass input[type=color]{width:28px;height:30px;padding:0;border:1px solid var(--line);border-radius:6px;background:none;cursor:pointer}
+.glass input[type=text],.glass select{border:1px solid var(--line);background:var(--panel-2);border-radius:6px;padding:5px 7px;min-width:0;width:100%}
+.glass .code{font-family:var(--mono);font-weight:500}
+.iconbtn{border:0;background:transparent;color:var(--muted);cursor:pointer;border-radius:5px;height:28px}
+.iconbtn:hover{color:var(--err);background:var(--panel-2)}
+table.t{width:100%;border-collapse:collapse;font-size:12.5px}
+table.t th{font:500 11.5px var(--sans);color:var(--muted);text-align:left;padding:4px 6px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--panel)}
+table.t td{padding:3px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+table.t td.num,table.t th.num{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums}
+table.t tr.sel td{background:color-mix(in srgb,var(--sel) 16%,transparent)}
+table.t tr{cursor:pointer}
+table.t select{border:1px solid transparent;background:transparent;padding:2px 2px;border-radius:4px;max-width:100%}
+table.t select:hover{border-color:var(--line)}
+table.t input.qty{width:52px;border:1px solid var(--line);background:var(--panel-2);border-radius:4px;padding:2px 4px;text-align:right;font:inherit}
+.pn{font:500 12.5px var(--mono)}
+.sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px;border:1px solid rgba(0,0,0,.2)}
+.tablewrap{max-height:340px;overflow:auto;border:1px solid var(--line);border-radius:6px}
+.pill{font:500 11px var(--mono);padding:1px 6px;border-radius:9px;border:1px solid}
+.pill.warn{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 50%,transparent)}
+.summary td{font-size:12.5px}
+.progress{height:4px;background:var(--panel-2);border-radius:2px;overflow:hidden}
+.progress > div{height:100%;background:var(--accent);width:0;transition:width .15s}
+.exports{display:grid;grid-template-columns:1fr;gap:8px}
+.exports .btn{justify-content:flex-start;white-space:normal;flex-wrap:wrap;text-align:left}
+.exports .btn small{color:var(--muted);font-weight:400;margin-left:auto;font-size:11.5px}
+.exports .btn.primary small{color:inherit;opacity:.85}
+kbd{font:11px var(--mono);border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 4px;background:var(--panel-2)}
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:8px;font-size:13px;z-index:20;box-shadow:0 6px 24px rgba(0,0,0,.25)}
+@media (max-width: 960px){
+  .app{height:auto;min-height:100%}
+  main.work{grid-template-columns:minmax(0,1fr)}
+  .filechip{order:9;flex:1 1 100%;max-width:100%}
+  .stage{height:68vh}
+  aside.side{overflow:visible}
+  .glass{grid-template-columns:28px 58px minmax(0,1fr) 26px}
+  .glass select{grid-column:2 / 5}
+  .legend{margin-left:0;width:100%}
+  .brand p{font-size:12px}
+}
+@media (prefers-reduced-motion: reduce){ .progress > div{transition:none} }
+</style>
+
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <a class="portail" href="https://frederic-aranaz.github.io/" title="Retour au Portail EKAYE" aria-label="Retour au Portail EKAYE">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+        <span class="marque" aria-hidden="true"><svg viewBox="0 0 57 186" width="9" height="28"><path fill="#c9882a" d="M0.0 0.0 L13.0 0.0 L13.0 36.0 L0.0 36.0 Z M22.0 0.0 L35.0 0.0 L35.0 36.0 L22.0 36.0 Z M44.0 0.0 L57.0 0.0 L57.0 36.0 L44.0 36.0 Z M0.0 150.0 L13.0 150.0 L13.0 186.0 L0.0 186.0 Z M22.0 150.0 L35.0 150.0 L35.0 186.0 L22.0 186.0 Z M44.0 150.0 L57.0 150.0 L57.0 186.0 L44.0 186.0 Z M14.22 47.0 L57.0 47.0 L57.0 80.77 Z M0.0 48.96 L16.75 61.94 L0.0 81.57 Z M24.0 69.09 L2.14 94.73 L24.0 120.62 Z M33.0 74.89 L56.43 93.38 L33.0 120.46 Z M0.0 108.01 L26.35 139.0 L0.0 139.0 Z M57.0 108.28 L57.0 139.0 L30.75 139.0 Z"/></svg></span>
+      </a>
+      <div><h1>EKAYE Gabarits Vitrail</h1><p>DXF Fusion 360 → gabarits numérotés, imbriqués, prêts pour la Cameo</p></div>
+    </div>
+    <span class="filechip" id="fileChip">exemple.dxf</span>
+    <label class="btn primary" for="dxfInput">Ouvrir un DXF…</label>
+    <input type="file" id="dxfInput" accept=".dxf,.DXF">
+    <button class="btn" id="saveProject" type="button">Enregistrer le projet</button>
+    <label class="btn" for="projInput">Charger un projet</label>
+    <input type="file" id="projInput" accept=".json,application/json">
+  </header>
+
+  <main class="work">
+    <div class="stage">
+      <div class="toolbar">
+        <div class="tabs" role="tablist">
+          <button class="tab" role="tab" id="tabPanel" aria-selected="true" type="button">Panneau</button>
+          <button class="tab" role="tab" id="tabSheets" aria-selected="false" type="button">Feuilles</button>
+        </div>
+        <div class="zoom">
+          <button class="btn small" id="zoomOut" type="button" aria-label="Dézoomer">−</button>
+          <button class="btn small" id="zoomIn" type="button" aria-label="Zoomer">+</button>
+          <button class="btn small" id="zoomFit" type="button">Ajuster</button>
+        </div>
+        <div class="zoom">
+          <button class="btn small primary" id="printBtn" type="button" title="Crée un PDF de la vue affichée, prêt à imprimer">Imprimer…</button>
+          <select class="inline" id="printFmt" aria-label="Format du papier" style="width:auto;padding:3px 6px"><option value="A4">A4</option><option value="A3">A3</option></select>
+        </div>
+        <div class="legend"><span><i style="border-color:var(--cut)"></i>découpe (lame)</span><span><i style="border-color:var(--pen)"></i>stylo</span><span><i style="border-color:var(--sel);border-top-width:3px"></i>sélection</span></div>
+      </div>
+      <div class="viewport" id="viewport">
+        <svg id="svg" xmlns="http://www.w3.org/2000/svg"></svg>
+        <div class="banner" id="banner" hidden></div>
+      </div>
+      <div class="status" id="status"></div>
+    </div>
+
+    <aside class="side">
+      <section class="card" id="cardFile">
+        <h2>Fichier</h2>
+        <div class="stack">
+          <div class="grid2">
+            <div class="field"><label for="units">Unités du DXF</label>
+              <select id="units"><option value="auto">Automatique</option><option value="1">millimètres</option><option value="10">centimètres</option><option value="25.4">pouces</option></select></div>
+            <div class="field"><span class="lbl">Dimensions du panneau</span><span class="dims" id="dims">—</span></div>
+          </div>
+          <label class="check"><input type="checkbox" id="ignoreFrame" checked> Ignorer le contour extérieur s'il entoure tout le dessin</label>
+          <div id="fileMsgs" class="stack"></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Numérotation</h2>
+        <div class="grid2">
+          <div class="field"><label for="zones">Zones (haut → bas)</label>
+            <select id="zones"><option value="1">1 · numéros seuls</option><option value="2">2 · A, B</option><option value="3">3 · A, B, C</option><option value="4">4 · A → D</option><option value="5">5 · A → E</option><option value="6">6 · A → F</option></select></div>
+          <div class="field"><label for="prefix">Préfixe (1 zone)</label><input id="prefix" type="text" maxlength="4" placeholder="ex. P"></div>
+          <div class="field"><label for="textH">Hauteur du texte (mm)</label><input id="textH" type="number" min="3" max="30" step="0.5" value="8"></div>
+          <div class="field"><label for="minH">Hauteur mini (mm)</label><input id="minH" type="number" min="2" max="10" step="0.5" value="3"></div>
+        </div>
+        <div class="stack" style="margin-top:10px">
+          <label class="check"><input type="checkbox" id="showGlass" checked> Écrire le code du verre sous le numéro</label>
+          <label class="check"><input type="checkbox" id="showGrain" checked> Tracer la flèche de veinage</label>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Verres <span class="count" id="glassCount">0</span></h2>
+        <div class="glasses" id="glassList"></div>
+        <div class="row" style="margin-top:8px">
+          <button class="btn small" id="addGlass" type="button">+ Ajouter un verre</button>
+          <span class="note" style="margin-left:auto">Chute prévue</span>
+          <input class="inline" id="waste" type="number" min="0" max="200" step="5" value="25" style="width:64px"> <span class="note">%</span>
+        </div>
+        <div class="tablewrap" style="margin-top:10px;max-height:none">
+          <table class="t summary"><thead><tr><th>Verre</th><th class="num">Pièces</th><th class="num">Surface</th><th class="num">+ chute</th></tr></thead><tbody id="glassSummary"></tbody></table>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Sélection <span class="count" id="selCount">0</span></h2>
+        <p class="note" style="margin-bottom:8px">Cliquez une pièce ; <kbd>Maj</kbd> + clic pour en ajouter. <kbd>Échap</kbd> vide la sélection.</p>
+        <div class="grid2">
+          <div class="field"><label for="selGlass">Verre</label><select id="selGlass"></select></div>
+          <div class="field"><label for="selGrain">Veinage</label><select id="selGrain"></select></div>
+          <div class="field"><label for="selQty">Exemplaires</label><input id="selQty" type="number" min="0" max="999" step="1" placeholder="inchangé"></div>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <button class="btn small primary" id="applySel" type="button">Appliquer à la sélection</button>
+          <button class="btn small" id="selAll" type="button">Tout</button>
+          <button class="btn small" id="selNone" type="button">Aucune</button>
+          <select class="inline" id="selByGlass" style="width:auto;flex:1;min-width:120px"></select>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Pièces <span class="count" id="pieceCount">0</span></h2>
+        <div class="tablewrap">
+          <table class="t"><thead><tr><th>N°</th><th>Verre</th><th>Veinage</th><th class="num">Qté</th><th class="num">cm²</th><th></th></tr></thead><tbody id="pieceRows"></tbody></table>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Feuilles &amp; imbrication</h2>
+        <div class="field" style="margin-bottom:8px"><label for="mode">Mode</label>
+          <select id="mode"><option value="nest">Nombre choisi (colonne Qté des pièces)</option><option value="fill">Remplir une feuille au maximum (copies)</option></select></div>
+        <p class="msg" id="qtyHint">Chaque pièce est découpée autant de fois que sa <b>Qté</b> (1 par défaut) — à régler dans le tableau Pièces, ou pour toute une sélection. Les feuilles nécessaires sont ajoutées automatiquement.</p>
+        <p class="msg" id="fillHint" hidden>Copie la <b>sélection</b> — ou toutes les pièces si rien n'est sélectionné — autant de fois que la feuille le permet. Le nombre de copies est calculé automatiquement.</p>
+        <div class="grid2">
+          <div class="field"><label for="sheetW">Largeur de feuille (mm)</label><input id="sheetW" type="number" min="100" max="2000" step="10" value="600"></div>
+          <div class="field"><label for="sheetL">Longueur maxi (mm)</label><input id="sheetL" type="number" min="100" max="5000" step="10" value="1420"></div>
+          <div class="field"><label for="margin">Marge au bord (mm)</label><input id="margin" type="number" min="0" max="50" step="1" value="10"></div>
+          <div class="field"><label for="spacing">Espace entre pièces (mm)</label><input id="spacing" type="number" min="0" max="30" step="0.5" value="3"></div>
+          <div class="field"><label for="res">Précision</label><select id="res"><option value="2">Rapide (2 mm)</option><option value="1">Serrée (1 mm)</option></select></div>
+          <div class="field"><label for="rots">Rotations</label><select id="rots"><option value="4">4 (90°)</option><option value="8">8 (45°)</option><option value="1">Aucune</option></select></div>
+        </div>
+        <p class="note" style="margin-top:8px">Cameo Pro MK-II : 600 mm utiles de large, 1 420 mm maxi sans tapis. Les flèches tournent avec les pièces : le veinage reste juste.</p>
+        <div class="stack" style="margin-top:10px">
+          <button class="btn primary" id="runNest" type="button">Imbriquer les pièces</button>
+          <div class="progress" id="nestProg" hidden><div></div></div>
+          <div id="nestMsgs" class="stack"></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Exports</h2>
+        <div class="exports">
+          <button class="btn primary" id="expZip" type="button">Tout exporter (.zip) <small>DXF par feuille, SVG, carton, liste</small></button>
+          <button class="btn" id="expCsv" type="button">Liste des pièces (.csv) <small>pour Excel / commande de verre</small></button>
+          <button class="btn" id="expPdf" type="button">Carton 1:1 (.pdf) <small>pour la reprographie</small></button>
+        </div>
+        <p class="note" style="margin-top:8px">Dans Silhouette Studio : ouvrez le DXF de la feuille, puis dans <b>Envoyer</b> réglez l'action par couleur de ligne — <span style="color:var(--cut)">rouge = Couper</span>, <span style="color:var(--pen)">bleu = Esquisse (stylo)</span>. Si les couleurs ne sont pas reprises, utilisez les fichiers du dossier <span class="pn">calques-separes</span>.</p>
+      </section>
+    </aside>
+  </main>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script id="coreScript">/*CORE*/</script>
+<script>
+VC.font = /*FONT*/;
+const SAMPLE_DXF = /*SAMPLE*/;
+</script>
+<script>
+(function(){
+'use strict';
+const $ = id => document.getElementById(id);
+const NS = 'http://www.w3.org/2000/svg';
+const GRAINS = [['inherit','Comme le verre'],['none','Aucun'],['0','↑ Vertical'],['90','→ Horizontal'],['45','↗ 45°'],['315','↖ 45°']];
+const GLASS_GRAINS = GRAINS.slice(1);
+const DEFAULT_SETTINGS = { units:'auto', ignoreFrame:true, zones:1, prefix:'', textH:8, minH:3, showGlass:true, showGrain:true, W:600, L:1420, margin:10, spacing:3, res:2, rots:4, waste:25, mode:'nest' };
+const S = {
+  fileName:'exemple.dxf', dxfText:SAMPLE_DXF, isSample:true,
+  settings:Object.assign({}, DEFAULT_SETTINGS),
+  glasses:[], pieces:[], info:null, selected:new Set(), nest:null, nestStale:true,
+  view:'panel', vb:null, ann:[]
+};
+
+/* ---------- storage (per-viewer convenience only) ---------- */
+function lsGet(k){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; }catch(e){ return null; } }
+function lsSet(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+const LS_PREFIX = 'gabarits-vitrail:v1:';
+
+/* ---------- toast ---------- */
+let toastT = 0;
+function toast(msg){ const t = $('toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(()=>{ t.hidden = true; }, 3200); }
+
+/* ---------- glass helpers ---------- */
+function glassBy(code){ return S.glasses.find(g => g.code === code) || null; }
+function grainOf(p){
+  const v = p.grain == null ? 'inherit' : p.grain;
+  if (v === 'inherit'){ const g = glassBy(p.glass); return g && g.grain !== 'none' ? +g.grain : null; }
+  return v === 'none' ? null : +v;
+}
+function grainLabel(v){ const f = GRAINS.find(x => x[0] === String(v)); return f ? f[1] : ''; }
+function nextGlassCode(){ let i = 1; while (glassBy('V'+i)) i++; return 'V'+i; }
+const PALETTE = ['#3E6FD8','#E0A526','#3FA36B','#C94B4B','#8A5CC7','#2BA5B5','#D9772B','#9AA7B4'];
+
+/* ---------- load ---------- */
+function loadCurrent(keepAssign){
+  const st = S.settings;
+  const prev = keepAssign ? S.pieces.map(p => ({x:p.label[0], y:p.label[1], glass:p.glass, grain:p.grain})) : null;
+  let res;
+  try {
+    res = VC.loadPieces(S.dxfText, { unitScale: st.units === 'auto' ? 0 : +st.units, ignoreOuter: st.ignoreFrame ? 'auto' : false });
+  } catch (e) {
+    S.pieces = []; S.info = { error: 'Lecture impossible : ' + e.message };
+    renderAll(); return;
+  }
+  S.info = res; S.pieces = res.pieces;
+  S.pieces.forEach((p,i) => { p.id = i; p.glass = ''; p.grain = 'inherit'; p.qty = 1; });
+  VC.numberPieces(S.pieces, { zones: st.zones, prefix: st.prefix });
+  if (prev) applyAssignments(prev);
+  S.selected.clear(); S.nest = null; S.nestStale = true;
+  refreshAnnotations();
+  fitView();
+  renderAll();
+}
+function applyAssignments(list){
+  for (const a of list){
+    let best = null, bd = 3;
+    for (const p of S.pieces){ const d = Math.hypot(p.label[0]-a.x, p.label[1]-a.y); if (d < bd){ bd = d; best = p; } }
+    if (best){ best.glass = a.glass || ''; best.grain = a.grain == null ? 'inherit' : a.grain; best.qty = a.qty == null ? 1 : a.qty; }
+  }
+}
+function refreshAnnotations(){
+  const st = S.settings;
+  S.ann = S.pieces.map(p => VC.annotate(p, {
+    textH: +st.textH || 8, minH: +st.minH || 3,
+    glassCode: p => st.showGlass ? (p.glass || '') : '',
+    grainDeg: p => st.showGrain ? grainOf(p) : null
+  }));
+}
+function persist(){
+  if (S.isSample) return;
+  lsSet(LS_PREFIX + 'proj:' + S.fileName, { glasses:S.glasses, settings:S.settings, assign:S.pieces.map(p => ({x:+p.label[0].toFixed(2), y:+p.label[1].toFixed(2), glass:p.glass, grain:p.grain, qty:p.qty})) });
+  lsSet(LS_PREFIX + 'glasses', S.glasses);
+}
+
+/* ---------- SVG helpers ---------- */
+function el(tag, attrs, parent){ const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+const f2 = v => (Math.round(v*100)/100);
+function ringsD(rings, xf){ let d = ''; for (const r of rings){ const pts = xf ? xf(r) : r; d += 'M' + pts.map(q => f2(q[0]) + ' ' + f2(-q[1])).join('L') + 'Z'; } return d; }
+function polyD(paths, xf){ let d = ''; for (const pl of paths){ const pts = xf ? xf(pl) : pl; d += 'M' + pts.map(q => f2(q[0]) + ' ' + f2(-q[1])).join('L'); } return d; }
+function css(name){ return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+
+/* ---------- view (pan / zoom) ---------- */
+function contentBox(){
+  if (S.view === 'sheets' && S.nest && S.nest.sheets.length){
+    const n = S.nest.sheets.length, W = S.nestOpts.W, L = S.nestOpts.L, gap = SHEET_GAP;
+    return { x:-150, y:-L-150, w:n*W + (n-1)*gap + 330, h:L + 190 };
+  }
+  if (!S.pieces.length) return { x:0, y:-100, w:100, h:100 };
+  let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;
+  for (const p of S.pieces){ x0=Math.min(x0,p.bb.x0); x1=Math.max(x1,p.bb.x1); y0=Math.min(y0,p.bb.y0); y1=Math.max(y1,p.bb.y1); }
+  const m = Math.max(x1-x0, y1-y0) * 0.03 + 10;
+  return { x:x0-m, y:-y1-m, w:(x1-x0)+2*m, h:(y1-y0)+2*m };
+}
+function fitView(){
+  const b = contentBox(); const vp = $('viewport').getBoundingClientRect();
+  const ar = (vp.width || 800) / (vp.height || 600);
+  let w = b.w, h = b.h;
+  if (w / h > ar) h = w / ar; else w = h * ar;
+  S.vb = { x: b.x - (w - b.w)/2, y: b.y - (h - b.h)/2, w, h };
+  applyVB();
+}
+function applyVB(){ const v = S.vb; if (v) $('svg').setAttribute('viewBox', `${v.x} ${v.y} ${v.w} ${v.h}`); }
+function zoomAt(f, cx, cy){
+  const v = S.vb; if (!v) return;
+  const nw = Math.min(Math.max(v.w * f, 20), 60000), k = nw / v.w;
+  S.vb = { x: cx - (cx - v.x) * k, y: cy - (cy - v.y) * k, w: nw, h: v.h * k };
+  applyVB();
+}
+function clientToWorld(ev){
+  const r = $('svg').getBoundingClientRect(), v = S.vb;
+  const ar = r.width / r.height, var_ = v.w / v.h;
+  // preserveAspectRatio xMidYMid meet
+  let scale, ox = 0, oy = 0;
+  if (ar > var_){ scale = r.height / v.h; ox = (r.width - v.w*scale)/2; } else { scale = r.width / v.w; oy = (r.height - v.h*scale)/2; }
+  return [ v.x + (ev.clientX - r.left - ox) / scale, v.y + (ev.clientY - r.top - oy) / scale, scale ];
+}
+(function setupPanZoom(){
+  const vp = $('viewport'); let drag = null;
+  vp.addEventListener('wheel', ev => { ev.preventDefault(); const [x,y] = clientToWorld(ev); zoomAt(Math.exp(ev.deltaY * 0.0015), x, y); }, { passive:false });
+  vp.addEventListener('pointerdown', ev => { if (ev.button !== 0) return; drag = { x:ev.clientX, y:ev.clientY, vb:Object.assign({}, S.vb), moved:false, target:ev.target, shift:ev.shiftKey }; vp.setPointerCapture(ev.pointerId); });
+  vp.addEventListener('pointermove', ev => {
+    if (!drag) return;
+    const dx = ev.clientX - drag.x, dy = ev.clientY - drag.y;
+    if (!drag.moved && Math.hypot(dx,dy) > 4){ drag.moved = true; vp.classList.add('dragging'); }
+    if (drag.moved){ const [, , scale] = clientToWorld(ev); S.vb = Object.assign({}, drag.vb, { x: drag.vb.x - dx/scale, y: drag.vb.y - dy/scale }); applyVB(); }
+  });
+  vp.addEventListener('pointerup', ev => {
+    if (!drag) return; vp.classList.remove('dragging');
+    if (!drag.moved){
+      const t = drag.target.closest ? drag.target.closest('[data-pid]') : null;
+      if (t) togglePiece(+t.getAttribute('data-pid'), drag.shift);
+      else if (!drag.shift){ S.selected.clear(); renderSelection(); }
+    }
+    drag = null;
+  });
+  $('zoomIn').onclick = () => { const v = S.vb; zoomAt(0.7, v.x + v.w/2, v.y + v.h/2); };
+  $('zoomOut').onclick = () => { const v = S.vb; zoomAt(1/0.7, v.x + v.w/2, v.y + v.h/2); };
+  $('zoomFit').onclick = fitView;
+  window.addEventListener('resize', () => { if (S.vb) fitView(); });
+  document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)){ S.selected.clear(); renderSelection(); } });
+})();
+
+function togglePiece(id, add){
+  if (add){ if (S.selected.has(id)) S.selected.delete(id); else S.selected.add(id); }
+  else { const only = S.selected.size === 1 && S.selected.has(id); S.selected.clear(); if (!only) S.selected.add(id); }
+  renderSelection();
+  const row = document.querySelector(`#pieceRows tr[data-pid="${id}"]`); if (row && S.selected.has(id)) row.scrollIntoView({ block:'nearest' });
+}
+
+/* ---------- render: panel ---------- */
+function renderPanel(svg){
+  const lead = css('--lead'), pen = css('--pen');
+  const gAll = el('g', {}, svg);
+  // zones guide lines
+  const nz = S.settings.zones;
+  if (nz > 1 && S.pieces.length){
+    let y0=Infinity,y1=-Infinity,x0=Infinity,x1=-Infinity; for (const p of S.pieces){ y0=Math.min(y0,p.bb.y0); y1=Math.max(y1,p.bb.y1); x0=Math.min(x0,p.bb.x0); x1=Math.max(x1,p.bb.x1); }
+    const zh = (y1 - y0) / nz;
+    for (let z = 0; z < nz; z++){
+      const yt = y1 - z*zh;
+      if (z > 0) el('line', { x1:x0-30, x2:x1+30, y1:-yt, y2:-yt, stroke:css('--muted'), 'stroke-dasharray':'8 6', 'stroke-width':1, 'vector-effect':'non-scaling-stroke' }, gAll);
+      const t = el('text', { x:x0-14, y:-(yt - zh/2), 'text-anchor':'end', 'dominant-baseline':'middle', 'font-family':'IBM Plex Sans Condensed, sans-serif', 'font-weight':600, 'font-size':Math.max(18, Math.min(60, zh*0.08)), fill:css('--muted') }, gAll);
+      t.textContent = String.fromCharCode(65+z);
+    }
+  }
+  if (S.info && S.info.frame && S.info.frameIgnored){
+    el('path', { d:ringsD([S.info.frame]), fill:'none', stroke:css('--muted'), 'stroke-dasharray':'4 4', 'stroke-width':1, 'vector-effect':'non-scaling-stroke' }, gAll);
+  }
+  S.pieces.forEach((p, i) => {
+    const g = glassBy(p.glass);
+    const grp = el('g', { 'data-pid':i, style:'cursor:pointer' }, gAll);
+    el('path', { d:ringsD([p.outer, ...p.holes]), 'fill-rule':'evenodd', fill: g ? g.color : css('--paper'), 'fill-opacity': g ? 0.42 : 1, stroke:lead, 'stroke-width':1.2, 'vector-effect':'non-scaling-stroke', class:'pc' }, grp);
+    el('path', { d:polyD(S.ann[i].paths), fill:'none', stroke:pen, 'stroke-width':Math.max(0.35, S.ann[i].h*0.09), 'stroke-linecap':'round', 'stroke-linejoin':'round', 'pointer-events':'none' }, grp);
+  });
+  // open chains (warnings)
+  if (S.info && S.info.openChains && S.info.openChains.length){
+    el('path', { d:polyD(S.info.openChains), fill:'none', stroke:css('--err'), 'stroke-width':2.5, 'vector-effect':'non-scaling-stroke', 'stroke-dasharray':'6 3' }, gAll);
+  }
+  el('g', { id:'selLayer', 'pointer-events':'none' }, svg);
+}
+function renderSelection(){
+  const layer = $('selLayer');
+  if (layer){
+    layer.innerHTML = '';
+    const sel = css('--sel');
+    if (S.view === 'panel'){
+      for (const id of S.selected){ const p = S.pieces[id]; if (!p) continue; el('path', { d:ringsD([p.outer, ...p.holes]), fill:sel, 'fill-opacity':0.18, stroke:sel, 'stroke-width':3.2, 'vector-effect':'non-scaling-stroke' }, layer); }
+    } else if (S.nest){
+      S.nest.sheets.forEach((s, k) => { for (const pl of s.placements){ if (!S.selected.has(pl.id)) continue; const p = S.pieces[pl.id]; el('path', { d:ringsD([p.outer, ...p.holes], r => sheetXf(r, pl, k)), fill:sel, 'fill-opacity':0.18, stroke:sel, 'stroke-width':3.2, 'vector-effect':'non-scaling-stroke' }, layer); } });
+    }
+  }
+  $('selCount').textContent = S.selected.size;
+  document.querySelectorAll('#pieceRows tr').forEach(tr => tr.classList.toggle('sel', S.selected.has(+tr.dataset.pid)));
+  // preset selection controls with common value
+  const ids = [...S.selected];
+  if (ids.length){
+    const gs = new Set(ids.map(i => S.pieces[i].glass)); $('selGlass').value = gs.size === 1 ? [...gs][0] : '__keep';
+    const rs = new Set(ids.map(i => String(S.pieces[i].grain == null ? 'inherit' : S.pieces[i].grain))); $('selGrain').value = rs.size === 1 ? [...rs][0] : '__keep';
+  }
+}
+
+/* ---------- render: sheets ---------- */
+const SHEET_GAP = 300;
+function sheetOffset(k){ return k * (S.nestOpts.W + SHEET_GAP); }
+function sheetStats(s){
+  const W = S.nestOpts.W, L = S.nestOpts.L;
+  const area = s.placements.reduce((t, pl) => t + S.pieces[pl.id].area, 0);
+  const rest = Math.max(0, L - s.usedLength);
+  return { W, L, used:s.usedLength, rest, area, fillUsed: area / (W * s.usedLength), restArea: W * rest };
+}
+const mmf = v => Math.round(v).toLocaleString('fr-FR');
+const m2f = a => (a/1e6).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2});
+function sheetXf(pts, pl, k){
+  // same orientation as the exported file: rotated 180° so packing starts at the feed edge (top of the sheet)
+  const W = S.nestOpts.W, L = S.nestOpts.L, ox = sheetOffset(k);
+  return VC.xform(pts, pl).map(q => [ox + W - q[0], L - q[1]]);
+}
+function dim(g, x1, y1, x2, y2, off, label, vertical){
+  // cote: extension lines, dimension line with ticks, label; off = offset (svg units) perpendicular
+  const c = css('--muted'), ink = css('--ink');
+  const sw = { stroke:c, 'stroke-width':1, 'vector-effect':'non-scaling-stroke', fill:'none' };
+  let a1, a2;
+  if (vertical){ a1 = [x1 + off, y1]; a2 = [x2 + off, y2]; el('path', Object.assign({ d:`M${x1 + Math.sign(off)*4} ${y1}H${x1 + off + Math.sign(off)*8}M${x2 + Math.sign(off)*4} ${y2}H${x2 + off + Math.sign(off)*8}` }, sw), g); }
+  else { a1 = [x1, y1 + off]; a2 = [x2, y2 + off]; el('path', Object.assign({ d:`M${x1} ${y1 + Math.sign(off)*4}V${y1 + off + Math.sign(off)*8}M${x2} ${y2 + Math.sign(off)*4}V${y2 + off + Math.sign(off)*8}` }, sw), g); }
+  const tk = 7;
+  el('path', Object.assign({ d:`M${a1[0]} ${a1[1]}L${a2[0]} ${a2[1]}M${a1[0]-tk} ${a1[1]+tk}L${a1[0]+tk} ${a1[1]-tk}M${a2[0]-tk} ${a2[1]+tk}L${a2[0]+tk} ${a2[1]-tk}` }, sw), g);
+  const mx = (a1[0] + a2[0]) / 2, my = (a1[1] + a2[1]) / 2;
+  const len = Math.hypot(a2[0]-a1[0], a2[1]-a1[1]);
+  const fs = Math.max(11, Math.min(19, len / 9));
+  const t = el('text', { x:mx, y:my, 'text-anchor':'middle', fill:ink, 'font-size':fs, 'font-family':'IBM Plex Mono, monospace', 'paint-order':'stroke', stroke:css('--board'), 'stroke-width':5, 'stroke-linejoin':'round' }, g);
+  if (vertical){ const d = off < 0 ? -10 : 10; t.setAttribute('transform', `rotate(-90 ${mx + d} ${my})`); t.setAttribute('x', mx + d); t.setAttribute('dominant-baseline', off < 0 ? 'text-after-edge' : 'text-before-edge'); }
+  else { t.setAttribute('y', my - 8); }
+  t.textContent = label;
+}
+function renderSheets(svg){
+  if (!S.nest) return;
+  const defs = el('defs', {}, svg);
+  const pat = el('pattern', { id:'hatch', width:14, height:14, patternUnits:'userSpaceOnUse', patternTransform:'rotate(45)' }, defs);
+  el('rect', { width:14, height:14, fill:css('--accent-soft') }, pat);
+  el('line', { x1:0, y1:0, x2:0, y2:14, stroke:css('--accent'), 'stroke-width':2, 'stroke-opacity':0.45 }, pat);
+  const W = S.nestOpts.W, L = S.nestOpts.L;
+  const cut = css('--cut'), pen = css('--pen');
+  S.nest.sheets.forEach((s, k) => {
+    const ox = sheetOffset(k);
+    const g = el('g', {}, svg);
+    const st = sheetStats(s), muted = css('--muted'), ink = css('--ink');
+    el('rect', { x:ox, y:-L, width:W, height:L, fill:css('--paper'), stroke:css('--paper-edge'), 'stroke-width':1, 'vector-effect':'non-scaling-stroke' }, g);
+    const yUsed = -L + st.used; // svg y of the end of the used part
+    // remaining material (bottom of the sheet)
+    if (st.rest >= 1){
+      el('rect', { x:ox, y:yUsed, width:W, height:st.rest, fill:'url(#hatch)', stroke:'none' }, g);
+      const big = st.rest >= 60;
+      const lt = el('text', { x: big ? ox + W/2 : ox + W + 70, y: big ? yUsed + st.rest/2 : yUsed + st.rest/2, 'text-anchor': big ? 'middle' : 'start', 'dominant-baseline':'middle', fill:ink, 'font-size': big ? 24 : 16, 'font-family':'IBM Plex Sans Condensed, sans-serif', 'font-weight':600 }, g);
+      if (big){ lt.textContent = `Reste ${mmf(W)} × ${mmf(st.rest)} mm`; const l2 = el('text', { x:ox + W/2, y:yUsed + st.rest/2 + 30, 'text-anchor':'middle', 'dominant-baseline':'middle', fill:muted, 'font-size':17, 'font-family':'IBM Plex Mono, monospace' }, g); l2.textContent = `${m2f(st.restArea)} m² libres`; }
+    }
+    el('line', { x1:ox, x2:ox+W, y1:yUsed, y2:yUsed, stroke:muted, 'stroke-dasharray':'10 6', 'stroke-width':1, 'vector-effect':'non-scaling-stroke' }, g);
+    // dimension lines (cotes)
+    dim(g, ox, -L, ox + W, -L, -34, `${mmf(W)} mm`);                  // width, above
+    dim(g, ox, 0, ox, -L, -40, `${mmf(L)} mm`, true);                  // total length, left
+    dim(g, ox + W, -L, ox + W, yUsed, 40, `${mmf(st.used)} mm utilisés`, true); // used, right
+    if (st.rest >= 30) dim(g, ox + W, yUsed, ox + W, 0, 40, `reste ${mmf(st.rest)} mm`, true);
+    const t = el('text', { x:ox, y:-L-112, fill:ink, 'font-size':26, 'font-family':'IBM Plex Sans Condensed, sans-serif', 'font-weight':600 }, g);
+    t.textContent = `Feuille ${k+1} · ${mmf(W)} × ${mmf(L)} mm`;
+    const t3 = el('text', { x:ox, y:-L-84, fill:muted, 'font-size':17, 'font-family':'IBM Plex Mono, monospace' }, g);
+    t3.textContent = `${s.placements.length} pièces · remplissage ${Math.round(st.fillUsed*100)} % de la partie utilisée`;
+    const t2 = el('text', { x:ox+W-6, y:-L+18, 'text-anchor':'end', fill:muted, 'font-size':13, 'font-family':'IBM Plex Mono, monospace' }, g);
+    t2.textContent = '↑ entrée de la machine';
+    for (const pl of s.placements){
+      const p = S.pieces[pl.id];
+      const gp = el('g', { 'data-pid':pl.id, style:'cursor:pointer' }, g);
+      const gl = glassBy(p.glass);
+      el('path', { d:ringsD([p.outer, ...p.holes], r => sheetXf(r, pl, k)), 'fill-rule':'evenodd', fill: gl ? gl.color : css('--paper'), 'fill-opacity': gl ? 0.18 : 1, stroke:cut, 'stroke-width':1.3, 'vector-effect':'non-scaling-stroke' }, gp);
+      el('path', { d:polyD(S.ann[pl.id].paths, r => sheetXf(r, pl, k)), fill:'none', stroke:pen, 'stroke-width':Math.max(0.35, S.ann[pl.id].h*0.09), 'stroke-linecap':'round', 'stroke-linejoin':'round', 'pointer-events':'none' }, gp);
+    }
+  });
+  el('g', { id:'selLayer', 'pointer-events':'none' }, svg);
+}
+
+function renderStage(){
+  const svg = $('svg'); svg.innerHTML = '';
+  if (S.view === 'panel') renderPanel(svg); else renderSheets(svg);
+  applyVB(); renderSelection();
+  // banner
+  const b = $('banner');
+  if (S.view === 'sheets' && !S.nest){ b.hidden = false; b.innerHTML = '<b>Pas encore d\'imbrication.</b> Réglez la feuille puis cliquez « Imbriquer les pièces ».'; }
+  else if (S.view === 'sheets' && S.nestStale){ b.hidden = false; b.innerHTML = '<b>Imbrication à refaire :</b> les pièces ou les réglages ont changé depuis.'; }
+  else if (S.isSample && S.view === 'panel'){ b.hidden = false; b.innerHTML = '<b>Panneau d\'exemple.</b> Ouvrez le DXF exporté de Fusion 360 (esquisse des pièces, plomb déjà retiré) pour travailler sur le vôtre.'; }
+  else b.hidden = true;
+  // status
+  const st = $('status');
+  const small = S.ann.filter(a => !a.fits).length;
+  let html = `<span><b>${S.pieces.length}</b> pièces</span>`;
+  const nq = S.pieces.reduce((t, p) => t + (p.qty == null ? 1 : p.qty), 0);
+  if (nq !== S.pieces.length && S.settings.mode !== 'fill') html += `<span><b>${nq}</b> gabarits à découper</span>`;
+  const tot = S.pieces.reduce((s,p) => s + p.area, 0);
+  html += `<span>surface <b>${(tot/1e6).toFixed(2)}</b> m²</span>`;
+  if (small) html += `<span style="color:var(--warn)"><b>${small}</b> petite(s) pièce(s) : texte au mini</span>`;
+  if (S.nest) html += `<span><b>${S.nest.sheets.length}</b> feuille(s)${S.nestStale ? ' · à refaire' : ''}</span>`;
+  st.innerHTML = html;
+}
+
+/* ---------- sidebar ---------- */
+function renderFileCard(){
+  const I = S.info, box = $('fileMsgs'); box.innerHTML = '';
+  $('fileChip').textContent = S.fileName + (S.isSample ? ' (exemple)' : '');
+  if (!I) return;
+  if (I.error){ box.innerHTML = `<div class="msg err">${esc(I.error)}</div>`; $('dims').textContent = '—'; return; }
+  if (S.pieces.length){
+    let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity; for (const p of S.pieces){ x0=Math.min(x0,p.bb.x0); x1=Math.max(x1,p.bb.x1); y0=Math.min(y0,p.bb.y0); y1=Math.max(y1,p.bb.y1); }
+    $('dims').textContent = `${fmt(x1-x0)} × ${fmt(y1-y0)} mm`;
+  } else $('dims').textContent = '—';
+  const msgs = [];
+  const unitName = { 0:'non précisée (mm supposés)', 1:'pouces', 4:'mm', 5:'cm', 6:'m' }[I.insunits] || ('code ' + I.insunits);
+  if (S.settings.units === 'auto') msgs.push(['', `Unité lue dans le fichier : ${unitName}. Vérifiez les dimensions ci-dessus.`]);
+  if (!S.pieces.length) msgs.push(['err', 'Aucune pièce fermée trouvée. Exportez l\'esquisse qui projette les faces des pièces (contours fermés).']);
+  if (I.openChains && I.openChains.length) msgs.push(['warn', `${I.openChains.length} tracé(s) non fermé(s) ignoré(s), en rouge pointillé sur l'aperçu. Vérifiez l'esquisse dans Fusion.`]);
+  if (I.frameDetected) msgs.push([I.frameIgnored ? 'ok' : 'warn', I.frameIgnored ? 'Contour extérieur du panneau détecté et ignoré (pointillés).' : 'Un contour entoure tout le dessin et est traité comme une pièce.']);
+  const sk = Object.entries(I.skipped || {}).filter(([t]) => !['TEXT','MTEXT','POINT','DIMENSION','VIEWPORT'].includes(t));
+  if (sk.length) msgs.push(['warn', 'Éléments non pris en charge ignorés : ' + sk.map(([t,n]) => `${t} (${n})`).join(', ')]);
+  box.innerHTML = msgs.map(([c,m]) => `<div class="msg ${c}">${esc(m)}</div>`).join('');
+}
+function grainOptions(sel, withInherit, withKeep){
+  sel.innerHTML = (withKeep ? '<option value="__keep">— inchangé —</option>' : '') + (withInherit ? GRAINS : GLASS_GRAINS).map(([v,l]) => `<option value="${v}">${l}</option>`).join('');
+}
+function glassOptionsHTML(withNone, withKeep){
+  return (withKeep ? '<option value="__keep">— inchangé —</option>' : '') + (withNone ? '<option value="">— aucun —</option>' : '') + S.glasses.map(g => `<option value="${escA(g.code)}">${esc(g.code)} · ${esc(g.name || '')}</option>`).join('');
+}
+function renderGlasses(){
+  const box = $('glassList'); box.innerHTML = '';
+  S.glasses.forEach((g, i) => {
+    const row = document.createElement('div'); row.className = 'glass';
+    row.innerHTML = `<input type="color" id="gc${i}" value="${escA(g.color)}" aria-label="Couleur d'affichage">
+      <input type="text" id="gk${i}" class="code" value="${escA(g.code)}" maxlength="6" aria-label="Code gravé sur le gabarit">
+      <input type="text" id="gn${i}" value="${escA(g.name)}" placeholder="Référence / teinte" aria-label="Nom du verre">
+      <select id="gg${i}" aria-label="Veinage par défaut"></select>
+      <button class="iconbtn" type="button" aria-label="Supprimer ce verre" title="Supprimer">✕</button>`;
+    box.appendChild(row);
+    const gg = row.querySelector('select'); grainOptions(gg, false, false); gg.value = g.grain;
+    row.querySelector('#gc'+i).oninput = e => { g.color = e.target.value; changed({ geometry:false }); };
+    row.querySelector('#gk'+i).onchange = e => {
+      const v = e.target.value.trim().toUpperCase().replace(/\s+/g,'');
+      if (!v || (glassBy(v) && glassBy(v) !== g)){ e.target.value = g.code; toast('Ce code est vide ou déjà utilisé.'); return; }
+      S.pieces.forEach(p => { if (p.glass === g.code) p.glass = v; }); g.code = v; changed({ annotations:true });
+    };
+    row.querySelector('#gn'+i).onchange = e => { g.name = e.target.value; changed({ geometry:false }); };
+    gg.onchange = e => { g.grain = e.target.value; changed({ annotations:true }); };
+    row.querySelector('button').onclick = () => { S.pieces.forEach(p => { if (p.glass === g.code) p.glass = ''; }); S.glasses.splice(i,1); changed({ annotations:true }); };
+  });
+  $('glassCount').textContent = S.glasses.length;
+  // selection dropdowns
+  const keepG = $('selGlass').value; $('selGlass').innerHTML = glassOptionsHTML(true, true); $('selGlass').value = keepG || '__keep'; if (!$('selGlass').value) $('selGlass').value = '__keep';
+  $('selByGlass').innerHTML = '<option value="__">Sélectionner par verre…</option>' + '<option value="">— sans verre —</option>' + S.glasses.map(g => `<option value="${escA(g.code)}">${esc(g.code)} · ${esc(g.name||'')}</option>`).join('');
+}
+function renderSummary(){
+  const waste = (+S.settings.waste || 0) / 100;
+  const rows = [];
+  const groups = new Map();
+  for (const p of S.pieces){ const k = p.glass || ''; if (!groups.has(k)) groups.set(k, { n:0, a:0 }); const o = groups.get(k); o.n += p.qty; o.a += p.area * p.qty; }
+  for (const g of S.glasses){ const o = groups.get(g.code) || { n:0, a:0 }; rows.push(`<tr><td><span class="sw" style="background:${escA(g.color)}"></span><span class="pn">${esc(g.code)}</span> ${esc(g.name||'')}</td><td class="num">${o.n}</td><td class="num">${m2(o.a)}</td><td class="num">${m2(o.a*(1+waste))}</td></tr>`); }
+  const none = groups.get('');
+  if (none) rows.push(`<tr><td style="color:var(--warn)">Sans verre</td><td class="num">${none.n}</td><td class="num">${m2(none.a)}</td><td class="num">—</td></tr>`);
+  $('glassSummary').innerHTML = rows.join('') || '<tr><td colspan="4" class="note">Ajoutez vos verres ci-dessus.</td></tr>';
+}
+function natCmp(a, b){ return a.localeCompare(b, 'fr', { numeric:true }); }
+function renderPieces(){
+  const order = S.pieces.map((p,i) => i).sort((a,b) => natCmp(S.pieces[a].num, S.pieces[b].num));
+  const gOpts = glassOptionsHTML(true, false);
+  const rOpts = GRAINS.map(([v,l]) => `<option value="${v}">${l}</option>`).join('');
+  $('pieceRows').innerHTML = order.map(i => {
+    const p = S.pieces[i], a = S.ann[i];
+    return `<tr data-pid="${i}"><td class="pn">${esc(p.num)}</td><td><select data-k="glass" aria-label="Verre de ${escA(p.num)}">${gOpts}</select></td><td><select data-k="grain" aria-label="Veinage de ${escA(p.num)}">${rOpts}</select></td><td class="num"><input class="qty" type="number" min="0" max="999" step="1" value="${p.qty}" aria-label="Exemplaires de ${escA(p.num)}"></td><td class="num">${(p.area/100).toFixed(0)}</td><td>${a && !a.fits ? '<span class="pill warn" title="Texte réduit au minimum">petit</span>' : ''}</td></tr>`;
+  }).join('');
+  document.querySelectorAll('#pieceRows tr').forEach(tr => {
+    const p = S.pieces[+tr.dataset.pid];
+    const [sg, sr] = tr.querySelectorAll('select');
+    sg.value = p.glass || ''; sr.value = String(p.grain == null ? 'inherit' : p.grain);
+    sg.onchange = () => { p.glass = sg.value; changed({ annotations:true }); };
+    const qi = tr.querySelector('input.qty');
+    qi.onchange = () => { const v = Math.max(0, Math.min(999, parseInt(qi.value, 10) || 0)); p.qty = v; changed({ nest:true }); };
+    sr.onchange = () => { p.grain = sr.value; changed({ annotations:true }); };
+    tr.onclick = ev => { if (ev.target.tagName === 'SELECT' || ev.target.tagName === 'INPUT') return; togglePiece(p.id, ev.shiftKey); };
+  });
+  $('pieceCount').textContent = S.pieces.length;
+}
+function renderSettings(){
+  const st = S.settings;
+  $('units').value = st.units; $('ignoreFrame').checked = !!st.ignoreFrame; $('zones').value = String(st.zones); $('prefix').value = st.prefix || '';
+  $('textH').value = st.textH; $('minH').value = st.minH; $('showGlass').checked = !!st.showGlass; $('showGrain').checked = !!st.showGrain;
+  $('sheetW').value = st.W; $('sheetL').value = st.L; $('margin').value = st.margin; $('spacing').value = st.spacing; $('res').value = String(st.res); $('rots').value = String(st.rots); $('waste').value = st.waste;
+  $('prefix').disabled = st.zones > 1;
+  $('mode').value = st.mode || 'nest'; $('fillHint').hidden = st.mode !== 'fill'; $('qtyHint').hidden = st.mode === 'fill';
+  if (!$('runNest').disabled) $('runNest').textContent = runLabel();
+}
+function renderNestMsgs(){
+  const box = $('nestMsgs'); box.innerHTML = '';
+  if (!S.nest) return;
+  const msgs = [];
+  if (S.nestStale) msgs.push(['warn', 'Les pièces ou les réglages ont changé : relancez l\'imbrication avant d\'exporter.']);
+  else if (S.nest.fill){
+    const cnt = copyCounts(); const s0 = S.nest.sheets[0];
+    msgs.push(['ok', s0 ? `Feuille remplie : ${s0.placements.length} gabarits, reste ${mmf(S.nestOpts.W)} × ${mmf(sheetStats(s0).rest)} mm — ` + Object.keys(cnt).sort((a,b) => natCmp(S.pieces[a].num, S.pieces[b].num)).map(id => `n° ${S.pieces[id].num} : ${cnt[id]} ex.`).join(', ') : 'Aucune copie n\'a pu être placée.']);
+  }
+  else { const tot = S.nest.sheets.reduce((t, s) => t + s.placements.length, 0); msgs.push(['ok', `${tot} gabarit(s) sur ${S.nest.sheets.length} feuille(s) de ${mmf(S.nestOpts.W)} × ${mmf(S.nestOpts.L)} mm : ` + S.nest.sheets.map((s,k) => { const st = sheetStats(s); return `F${k+1} ${s.placements.length} pcs, reste ${mmf(st.W)} × ${mmf(st.rest)} mm`; }).join(' · ')]); }
+  if (S.nest.tooBig.length) msgs.push(['err', 'Trop grandes pour la feuille : ' + S.nest.tooBig.map(i => S.pieces[i] ? S.pieces[i].num : i).join(', ') + '. Coupez-les en deux dans Fusion ou élargissez la feuille.']);
+  box.innerHTML = msgs.map(([c,m]) => `<div class="msg ${c}">${esc(m)}</div>`).join('');
+}
+function copyCounts(){ const c = {}; if (S.nest) for (const s of S.nest.sheets) for (const pl of s.placements) c[pl.id] = (c[pl.id] || 0) + 1; return c; }
+function renderAll(){
+  renderSettings(); renderFileCard(); renderGlasses(); renderSummary(); renderPieces(); renderNestMsgs();
+  $('tabSheets').textContent = S.nest ? `Feuilles (${S.nest.sheets.length})` : 'Feuilles';
+  renderStage();
+}
+function changed(o){
+  o = o || {};
+  if (o.renumber){ VC.numberPieces(S.pieces, { zones:S.settings.zones, prefix:S.settings.prefix }); }
+  if (o.annotations || o.renumber) refreshAnnotations();
+  if (o.annotations || o.renumber || o.nest){ if (S.nest) S.nestStale = true; }
+  persist();
+  renderAll();
+}
+
+/* ---------- controls ---------- */
+function bindSetting(id, key, opts){
+  opts = opts || {};
+  const e = $(id);
+  e.addEventListener('change', () => {
+    let v = e.type === 'checkbox' ? e.checked : e.value;
+    if (opts.num) { v = +v; if (!isFinite(v)) { renderSettings(); return; } }
+    if (opts.int) v = parseInt(v, 10);
+    S.settings[key] = v;
+    if (opts.reload){ loadCurrent(true); persist(); return; }
+    changed(opts);
+  });
+}
+bindSetting('units','units',{ reload:true });
+bindSetting('ignoreFrame','ignoreFrame',{ reload:true });
+bindSetting('zones','zones',{ int:true, renumber:true });
+bindSetting('prefix','prefix',{ renumber:true });
+bindSetting('textH','textH',{ num:true, annotations:true });
+bindSetting('minH','minH',{ num:true, annotations:true });
+bindSetting('showGlass','showGlass',{ annotations:true });
+bindSetting('showGrain','showGrain',{ annotations:true });
+['sheetW:W','sheetL:L','margin:margin','spacing:spacing'].forEach(s => { const [id,k] = s.split(':'); bindSetting(id,k,{ num:true, nest:true }); });
+bindSetting('res','res',{ num:true, nest:true });
+bindSetting('rots','rots',{ int:true, nest:true });
+bindSetting('waste','waste',{ num:true });
+bindSetting('mode','mode',{ nest:true });
+function runLabel(){ return S.settings.mode === 'fill' ? 'Remplir la feuille' : 'Imbriquer les pièces'; }
+
+$('addGlass').onclick = () => {
+  const saved = S.glasses.length;
+  S.glasses.push({ code:nextGlassCode(), name:'', color:PALETTE[saved % PALETTE.length], grain:'none' });
+  changed({});
+  const inp = $('gn' + saved); if (inp) inp.focus();
+};
+grainOptions($('selGrain'), true, true);
+$('applySel').onclick = () => {
+  if (!S.selected.size){ toast('Sélectionnez d\'abord une ou plusieurs pièces.'); return; }
+  const g = $('selGlass').value, r = $('selGrain').value;
+  const qv = $('selQty').value.trim(); const qn = qv === '' ? null : Math.max(0, Math.min(999, parseInt(qv, 10) || 0));
+  for (const id of S.selected){ const p = S.pieces[id]; if (g !== '__keep') p.glass = g; if (r !== '__keep') p.grain = r; if (qn != null) p.qty = qn; }
+  $('selQty').value = '';
+  toast(`${S.selected.size} pièce(s) mise(s) à jour.`);
+  changed({ annotations:true });
+};
+$('selAll').onclick = () => { S.pieces.forEach(p => S.selected.add(p.id)); renderSelection(); };
+$('selNone').onclick = () => { S.selected.clear(); renderSelection(); };
+$('selByGlass').onchange = e => {
+  const v = e.target.value; if (v === '__') return;
+  S.selected.clear(); S.pieces.forEach(p => { if ((p.glass || '') === v) S.selected.add(p.id); });
+  e.target.value = '__'; renderSelection();
+};
+function setView(v){
+  S.view = v; $('tabPanel').setAttribute('aria-selected', v === 'panel'); $('tabSheets').setAttribute('aria-selected', v === 'sheets');
+  renderStage(); fitView();
+}
+$('tabPanel').onclick = () => setView('panel');
+$('tabSheets').onclick = () => setView('sheets');
+
+/* ---------- file loading ---------- */
+$('dxfInput').addEventListener('change', e => {
+  const f = e.target.files[0]; if (!f) return;
+  const rd = new FileReader();
+  rd.onload = () => {
+    S.dxfText = String(rd.result); S.fileName = f.name; S.isSample = false;
+    const saved = lsGet(LS_PREFIX + 'proj:' + f.name);
+    if (saved){ S.settings = Object.assign({}, DEFAULT_SETTINGS, saved.settings || {}); S.glasses = saved.glasses || []; }
+    else { S.settings = Object.assign({}, DEFAULT_SETTINGS); S.glasses = lsGet(LS_PREFIX + 'glasses') || []; }
+    loadCurrent(false);
+    if (saved && saved.assign){ applyAssignments(saved.assign); refreshAnnotations(); renderAll(); toast('Projet retrouvé : verres et veinages rétablis.'); }
+    else toast(`${S.pieces.length} pièces lues dans ${f.name}.`);
+    setView('panel');
+  };
+  rd.onerror = () => toast('Impossible de lire ce fichier.');
+  rd.readAsText(f);
+  e.target.value = '';
+});
+$('saveProject').onclick = () => {
+  const proj = { app:'gabarits-vitrail', version:1, fileName:S.fileName, dxf:S.dxfText, settings:S.settings, glasses:S.glasses,
+    assign:S.pieces.map(p => ({ x:+p.label[0].toFixed(2), y:+p.label[1].toFixed(2), glass:p.glass, grain:p.grain, qty:p.qty })) };
+  saveFile(baseName() + '_projet.json', JSON.stringify(proj));
+};
+$('projInput').addEventListener('change', e => {
+  const f = e.target.files[0]; if (!f) return;
+  const rd = new FileReader();
+  rd.onload = () => {
+    try {
+      const pj = JSON.parse(String(rd.result));
+      if (pj.app !== 'gabarits-vitrail' || !pj.dxf) throw new Error('format');
+      S.dxfText = pj.dxf; S.fileName = pj.fileName || f.name; S.isSample = false;
+      S.settings = Object.assign({}, DEFAULT_SETTINGS, pj.settings || {}); S.glasses = pj.glasses || [];
+      loadCurrent(false); applyAssignments(pj.assign || []); refreshAnnotations(); persist(); renderAll(); setView('panel');
+      toast('Projet chargé.');
+    } catch (err) { toast('Ce fichier n\'est pas un projet Gabarits Vitrail.'); }
+  };
+  rd.readAsText(f); e.target.value = '';
+});
+
+/* ---------- nesting (worker) ---------- */
+let worker = null;
+function makeWorker(){
+  try {
+    const src = $('coreScript').textContent + `
+      self.onmessage = e => { const d = e.data; const fn = d.opts.fill ? VC.fillBest : VC.nestBest; const r = fn(d.items, d.opts, p => self.postMessage({ progress:p })); self.postMessage({ done:r }); };`;
+    return new Worker(URL.createObjectURL(new Blob([src], { type:'text/javascript' })));
+  } catch (e) { return null; }
+}
+$('runNest').onclick = () => {
+  if (!S.pieces.length) return;
+  const st = S.settings;
+  const rots = st.rots === 8 ? [0,45,90,135,180,225,270,315] : st.rots === 1 ? [0] : [0,90,180,270];
+  const opts = { W:+st.W, L:+st.L, margin:+st.margin, spacing:+st.spacing, res:+st.res, rotations:rots };
+  const fill = st.mode === 'fill';
+  if (fill) opts.fill = true;
+  const src = fill && S.selected.size ? [...S.selected].map(i => S.pieces[i]) : S.pieces;
+  let items;
+  if (fill) items = src.map(p => ({ id:p.id, rings:[p.outer, ...p.holes] }));
+  else { items = []; for (const p of S.pieces){ const it = { id:p.id, rings:[p.outer, ...p.holes] }; for (let k = 0; k < (p.qty || 0); k++) items.push(it); } }
+  if (!items.length){ toast('Aucune pièce à placer : toutes les quantités sont à 0.'); return; }
+  const btn = $('runNest'), prog = $('nestProg'), bar = prog.firstElementChild;
+  btn.disabled = true; btn.textContent = 'Imbrication en cours…'; prog.hidden = false; bar.style.width = '0%';
+  const finish = r => {
+    S.nest = r; S.nestOpts = opts; S.nestStale = false;
+    btn.disabled = false; btn.textContent = runLabel(); prog.hidden = true;
+    renderAll(); setView('sheets');
+    toast(r.fill ? `${r.sheets[0] ? r.sheets[0].placements.length : 0} gabarits placés sur la feuille.` : `${r.sheets.length} feuille(s) préparée(s).`);
+  };
+  if (worker) worker.terminate();
+  worker = makeWorker();
+  if (worker){
+    worker.onmessage = e => { if (e.data.progress != null) bar.style.width = (e.data.progress*100).toFixed(0) + '%'; else if (e.data.done){ finish(e.data.done); worker.terminate(); worker = null; } };
+    worker.onerror = () => { worker = null; setTimeout(() => finish((opts.fill ? VC.fillBest : VC.nestBest)(items, opts)), 20); };
+    worker.postMessage({ items, opts });
+  } else setTimeout(() => finish((opts.fill ? VC.fillBest : VC.nestBest)(items, opts)), 20);
+};
+
+/* ---------- exports ---------- */
+function baseName(){ return (S.fileName || 'panneau').replace(/\.[^.]+$/, '').replace(/[^\w\-]+/g, '_'); }
+function exportSheetGeometry(k){
+  const s = S.nest.sheets[k], W = S.nestOpts.W, used = s.usedLength;
+  const xf = (pts, pl) => VC.xform(pts, pl).map(q => [W - q[0], used - q[1]]);
+  const cut = [], pen = [];
+  for (const pl of s.placements){
+    const p = S.pieces[pl.id];
+    [p.outer, ...p.holes].forEach(r => cut.push({ pts:xf(r, pl), closed:true, id:pl.id }));
+    S.ann[pl.id].paths.forEach(r => pen.push({ pts:xf(r, pl), closed:false }));
+  }
+  return { cut, pen, W, used };
+}
+/* small crosses in two opposite corners, identical in both separate files, so they line up in Silhouette Studio */
+function regMarks(W, used, margin){
+  const c = Math.max(2.5, Math.min(margin / 2, 5)), a = 1.5, out = [];
+  for (const [x, y] of [[c, c], [W - c, used - c]]){ out.push({ pts:[[x - a, y], [x + a, y]], closed:false }); out.push({ pts:[[x, y - a], [x, y + a]], closed:false }); }
+  return out;
+}
+function sheetSVG(g){
+  const f = v => (Math.round(v*1000)/1000);
+  const d = paths => paths.map(p => 'M' + p.pts.map(q => f(q[0]) + ' ' + f(g.used - q[1])).join('L') + (p.closed ? 'Z' : '')).join('');
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="${g.W}mm" height="${f(g.used)}mm" viewBox="0 0 ${g.W} ${f(g.used)}">\n<g id="DECOUPE" fill="none" stroke="#FF0000" stroke-width="0.3"><path d="${d(g.cut)}"/></g>\n<g id="STYLO" fill="none" stroke="#0000FF" stroke-width="0.3" stroke-linecap="round" stroke-linejoin="round"><path d="${d(g.pen)}"/></g>\n</svg>\n`;
+}
+function panelBounds(){ let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity; for (const p of S.pieces){ x0=Math.min(x0,p.bb.x0); x1=Math.max(x1,p.bb.x1); y0=Math.min(y0,p.bb.y0); y1=Math.max(y1,p.bb.y1); } return { x0, y0, x1, y1 }; }
+function buildCSV(){
+  const sheetOf = {};
+  if (S.nest && !S.nestStale) S.nest.sheets.forEach((s,k) => s.placements.forEach(pl => { const l = sheetOf[pl.id] || (sheetOf[pl.id] = []); if (!l.includes(k+1)) l.push(k+1); }));
+  const q = v => { v = String(v == null ? '' : v); return /[;"\n]/.test(v) ? '"' + v.replace(/"/g,'""') + '"' : v; };
+  const n = v => String(v).replace('.', ',');
+  const fillMode = !!(S.nest && !S.nestStale && S.nest.fill), cc = copyCounts();
+  const qty = p => (S.nest && !S.nestStale) ? (cc[p.id] || 0) : (p.qty == null ? 1 : p.qty);
+  const lines = [['Numéro','Zone','Code verre','Verre','Veinage','Surface (cm²)','Largeur (mm)','Hauteur (mm)','Feuille','Exemplaires'].join(';')];
+  const order = S.pieces.slice().sort((a,b) => natCmp(a.num, b.num)).filter(p => qty(p) > 0);
+  for (const p of order){
+    const g = glassBy(p.glass); const gr = grainOf(p);
+    lines.push([p.num, S.settings.zones > 1 ? String.fromCharCode(65 + (p.zone||0)) : '', p.glass || '', g ? g.name : '', gr == null ? 'aucun' : grainLabel(String(gr)), n((p.area/100).toFixed(1)), n((p.bb.x1-p.bb.x0).toFixed(1)), n((p.bb.y1-p.bb.y0).toFixed(1)), (sheetOf[p.id] || []).join(', '), qty(p)].map(q).join(';'));
+  }
+  lines.push('');
+  const waste = (+S.settings.waste || 0);
+  lines.push(['Code verre','Verre','Pièces','Surface (m²)',`À prévoir avec ${waste} % de chute (m²)`].join(';'));
+  const groups = new Map(); for (const p of S.pieces){ const k = p.glass || ''; const o = groups.get(k) || { n:0, a:0 }; o.n += qty(p); o.a += p.area * qty(p); if (qty(p)) groups.set(k, o); }
+  for (const [k, o] of groups){ const g = glassBy(k); lines.push([k || '(sans verre)', g ? g.name : '', o.n, n((o.a/1e6).toFixed(4)), n((o.a*(1+waste/100)/1e6).toFixed(4))].map(q).join(';')); }
+  return '﻿' + lines.join('\r\n') + '\r\n';
+}
+/* minimal vector PDF, 1:1 */
+function pdfStr(s){
+  let o = '';
+  for (const ch of s){
+    const c = ch.codePointAt(0);
+    if (ch === '(' || ch === ')' || ch === '\\') o += '\\' + ch;
+    else if (c >= 32 && c < 127) o += ch;
+    else if (c === 0x202F || c === 0x2009 || c === 0x00A0) o += ' ';
+    else if (c === 0x2014 || c === 0x2013) o += '\\227';
+    else if (c === 0x2192) o += '->';
+    else if (c >= 160 && c < 256) o += '\\' + c.toString(8).padStart(3,'0');
+    else o += '?';
+  }
+  return o;
+}
+function buildPDF(){
+  const mm = 72/25.4; const b = panelBounds();
+  const M = 25, head = 30;
+  const Wmm = (b.x1 - b.x0) + 2*M, Hmm = (b.y1 - b.y0) + 2*M + head;
+  const X = x => ((x - b.x0 + M) * mm).toFixed(2), Y = y => ((y - b.y0 + M) * mm).toFixed(2);
+  let c = '1 J 1 j\n0 0 0 RG\n' + (0.35*mm).toFixed(3) + ' w\n';
+  for (const p of S.pieces) for (const r of [p.outer, ...p.holes]){ c += r.map((q,i) => X(q[0]) + ' ' + Y(q[1]) + (i ? ' l' : ' m')).join('\n') + '\nh S\n'; }
+  // labels (Helvetica), same size as on the templates
+  c += '0 0 0 rg\n';
+  S.pieces.forEach((p, i) => {
+    const h = S.ann[i].h; const lines = [p.num]; if (p.glass) lines.push(p.glass);
+    const size = h * 1.4 * mm; let y = p.label[1] + (lines.length - 1) * h * 0.75;
+    for (const t of lines){ const w = t.length * 0.6 * size; c += `BT /F1 ${size.toFixed(2)} Tf ${(+X(p.label[0]) - w/2).toFixed(2)} ${(+Y(y) - size*0.35).toFixed(2)} Td (${pdfStr(t)}) Tj ET\n`; y -= h * 1.5; }
+  });
+  // header + 100 mm check bar
+  const topY = (Hmm - 12) * mm;
+  const title = `Carton ${S.fileName} — ${fmt(b.x1-b.x0)} x ${fmt(b.y1-b.y0)} mm — ${S.pieces.length} pièces — IMPRIMER A 100 % (échelle 1:1, sans ajustement à la page)`;
+  c += `BT /F1 ${(4.2*mm).toFixed(2)} Tf ${(M*mm).toFixed(2)} ${topY.toFixed(2)} Td (${pdfStr(title)}) Tj ET\n`;
+  const bx = M*mm, by = (Hmm - 24) * mm;
+  c += `${(0.5*mm).toFixed(3)} w ${bx.toFixed(2)} ${by.toFixed(2)} m ${(bx + 100*mm).toFixed(2)} ${by.toFixed(2)} l S\n`;
+  for (let k = 0; k <= 10; k++){ const tx = bx + k*10*mm, th = (k % 5 === 0 ? 4 : 2) * mm; c += `${tx.toFixed(2)} ${by.toFixed(2)} m ${tx.toFixed(2)} ${(by + th).toFixed(2)} l S\n`; }
+  c += `BT /F1 ${(3.5*mm).toFixed(2)} Tf ${(bx + 104*mm).toFixed(2)} ${(by).toFixed(2)} Td (${pdfStr('Témoin : cette barre doit mesurer 100 mm')}) Tj ET\n`;
+  const objs = [];
+  objs.push('<< /Type /Catalog /Pages 2 0 R >>');
+  objs.push('<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
+  objs.push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${(Wmm*mm).toFixed(2)} ${(Hmm*mm).toFixed(2)}] /UserUnit 1 /Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>`);
+  const bytes = new TextEncoder().encode(c);
+  objs.push(`<< /Length ${bytes.length} >>\nstream\n` + c + '\nendstream');
+  objs.push('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
+  const enc = s => new TextEncoder().encode(s).length;
+  let pos; const offs = [];
+  const parts = ['%PDF-1.4\n'];
+  pos = enc(parts[0]);
+  objs.forEach((o, i) => { offs.push(pos); const s = `${i+1} 0 obj\n${o}\nendobj\n`; parts.push(s); pos += enc(s); });
+  const xref = pos;
+  let x = `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n` + offs.map(o => String(o).padStart(10,'0') + ' 00000 n \n').join('');
+  x += `trailer\n<< /Size ${objs.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
+  parts.push(x);
+  return parts.join('');
+}
+/* zip (store) */
+const CRC_T = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++){ let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(u8){ let c = 0xFFFFFFFF; for (let i = 0; i < u8.length; i++) c = CRC_T[(c ^ u8[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+function buildZip(files){
+  const te = new TextEncoder(); const chunks = []; const central = []; let offset = 0;
+  const d = new Date(); const dt = ((d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1)) & 0xFFFF, dd = (((d.getFullYear() - 1980) << 9) | ((d.getMonth()+1) << 5) | d.getDate()) & 0xFFFF;
+  for (const f of files){
+    const name = te.encode(f.name), data = typeof f.data === 'string' ? te.encode(f.data) : f.data, crc = crc32(data);
+    const h = new DataView(new ArrayBuffer(30));
+    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, 0, true); h.setUint16(10, dt, true); h.setUint16(12, dd, true);
+    h.setUint32(14, crc, true); h.setUint32(18, data.length, true); h.setUint32(22, data.length, true); h.setUint16(26, name.length, true); h.setUint16(28, 0, true);
+    chunks.push(new Uint8Array(h.buffer), name, data);
+    const c = new DataView(new ArrayBuffer(46));
+    c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint16(10, 0, true); c.setUint16(12, dt, true); c.setUint16(14, dd, true);
+    c.setUint32(16, crc, true); c.setUint32(20, data.length, true); c.setUint32(24, data.length, true); c.setUint16(28, name.length, true); c.setUint32(42, offset, true);
+    central.push(new Uint8Array(c.buffer), name);
+    offset += 30 + name.length + data.length;
+  }
+  const cdSize = central.reduce((s, u) => s + u.length, 0);
+  const e = new DataView(new ArrayBuffer(22));
+  e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, cdSize, true); e.setUint32(16, offset, true);
+  return new Blob([...chunks, ...central, new Uint8Array(e.buffer)], { type:'application/zip' });
+}
+function readme(){
+  const n = S.nest ? S.nest.sheets.length : 0;
+  return [
+    'EKAYE GABARITS VITRAIL — ' + S.fileName, '',
+    'Contenu',
+    '  feuille-N.dxf : a ouvrir dans Silhouette Studio (edition gratuite).',
+    '      calque DECOUPE, couleur rouge  -> action "Couper" (lame)',
+    '      calque STYLO,   couleur bleue  -> action "Esquisse" (stylo)',
+    '  calques-separes/ : les memes feuilles en deux fichiers (decoupe / stylo),',
+    '      si Silhouette Studio ne reprend pas les couleurs du DXF.',
+    '      Les deux fichiers portent les memes petites croix de reperage dans deux',
+    '      coins (dans la marge) : superposez-les, puis stylo d\'abord, decoupe ensuite.',
+    '  feuille-N.svg : pour Silhouette Studio Designer Edition et plus.',
+    '  carton.pdf : carton a l\'echelle 1:1 pour la reprographie. Imprimer a 100 %.',
+    '      Verifier la barre temoin de 100 mm sur le tirage.',
+    '  carton.dxf : le panneau complet numerote (pour controle ou decoupe en tuiles).',
+    '  liste-pieces.csv : numeros, verres, veinage, surfaces, feuille (Excel).', '',
+    'Reglages utilises',
+    `  Feuille ${S.nestOpts ? S.nestOpts.W : '-'} x ${S.nestOpts ? S.nestOpts.L : '-'} mm, marge ${S.nestOpts ? S.nestOpts.margin : '-'} mm, espace ${S.nestOpts ? S.nestOpts.spacing : '-'} mm, ${n} feuille(s).`,
+    '  Le haut de chaque feuille correspond a l\'entree de la machine.',
+    ...(S.nest ? S.nest.sheets.map((s, k) => { const st = sheetStats(s); return `  Feuille ${k+1} : ${s.placements.length} pieces, ${Math.round(st.used)} mm utilises, reste ${Math.round(st.W)} x ${Math.round(st.rest)} mm.`; }) : []), '',
+    'Premier essai conseille : decouper une petite feuille et verifier',
+    'une cote au reglet avant de lancer toute la serie.'
+  ].join('\r\n');
+}
+async function saveFile(name, data){
+  const blob = data instanceof Blob ? data : new Blob([data]);
+  let dl = null;
+  try { if (window.claude && window.claude.use) dl = await window.claude.use('downloads'); } catch (e) { dl = null; }
+  if (dl){
+    try { await dl.save({ filename:name, data:blob }); toast('Fichier enregistré : ' + name); }
+    catch (e) { if (e && e.code === 'declined') return; if (e && e.code === 'rate_limited') toast('Une demande d\'enregistrement est déjà ouverte.'); else toast('Enregistrement impossible ici (' + (e && e.code || 'erreur') + ').'); }
+    return;
+  }
+  try { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); toast('Fichier préparé : ' + name); }
+  catch (e) { toast('Le téléchargement n\'est pas disponible dans cette vue.'); }
+}
+$('expCsv').onclick = () => { if (!S.pieces.length) return; saveFile(baseName() + '_liste-pieces.csv', buildCSV()); };
+/* ---------- print-ready PDF of the current view (the viewer frame cannot open the print dialog) ---------- */
+const PT = 72/25.4;
+const NICE = [1, 2, 2.5, 5, 10, 15, 20, 25, 30, 40, 50, 75, 100];
+function niceScale(need){ for (const n of NICE) if (1/n <= need) return n; return Math.ceil(1/need); }
+function pdfPage(wmm, hmm){
+  const pg = { w:wmm, h:hmm, c:'1 J 1 j\n' };
+  pg.color = (rgb, fill) => { pg.c += rgb.map(v => v.toFixed(3)).join(' ') + (fill ? ' rg\n' : ' RG\n'); };
+  pg.width = mm => { pg.c += (mm*PT).toFixed(3) + ' w\n'; };
+  pg.dash = on => { pg.c += on ? `[${(3*PT).toFixed(2)} ${(2*PT).toFixed(2)}] 0 d\n` : '[] 0 d\n'; };
+  pg.poly = (pts, closed) => { if (pts.length < 2) return; pg.c += pts.map((q,i) => (q[0]*PT).toFixed(2) + ' ' + (q[1]*PT).toFixed(2) + (i ? ' l' : ' m')).join('\n') + (closed ? '\nh S\n' : '\nS\n'); };
+  pg.rect = (x, y, w, h, fill) => { pg.c += `${(x*PT).toFixed(2)} ${(y*PT).toFixed(2)} ${(w*PT).toFixed(2)} ${(h*PT).toFixed(2)} re ${fill ? 'f' : 'S'}\n`; };
+  pg.text = (x, y, size, s, opt) => {
+    opt = opt || {}; const pts = size * PT; const w = s.length * 0.52 * pts;
+    const dx = opt.align === 'center' ? -w/2 : opt.align === 'right' ? -w : 0;
+    if (opt.rot){ pg.c += `BT /F1 ${pts.toFixed(2)} Tf 0 1 -1 0 ${(x*PT).toFixed(2)} ${(y*PT + dx).toFixed(2)} Tm (${pdfStr(s)}) Tj ET\n`; }
+    else pg.c += `BT /F1 ${pts.toFixed(2)} Tf ${(x*PT + dx).toFixed(2)} ${(y*PT).toFixed(2)} Td (${pdfStr(s)}) Tj ET\n`;
+  };
+  return pg;
+}
+function pdfFromPages(pages){
+  const objs = ['<< /Type /Catalog /Pages 2 0 R >>', null, '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>'];
+  const kids = [];
+  pages.forEach(pg => {
+    const cIdx = objs.length + 1; objs.push(`<< /Length ${pg.c.length} >>\nstream\n${pg.c}\nendstream`);
+    const pIdx = objs.length + 1; objs.push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${(pg.w*PT).toFixed(2)} ${(pg.h*PT).toFixed(2)}] /Resources << /Font << /F1 3 0 R >> >> /Contents ${cIdx} 0 R >>`);
+    kids.push(pIdx + ' 0 R');
+  });
+  objs[1] = `<< /Type /Pages /Kids [${kids.join(' ')}] /Count ${kids.length} >>`;
+  let out = '%PDF-1.4\n'; const offs = [];
+  objs.forEach((o, i) => { offs.push(out.length); out += `${i+1} 0 obj\n${o}\nendobj\n`; });
+  const xref = out.length;
+  out += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n` + offs.map(o => String(o).padStart(10,'0') + ' 00000 n \n').join('');
+  out += `trailer\n<< /Size ${objs.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
+  return out;
+}
+const RGB_CUT = [0.80, 0.23, 0.15], RGB_PEN = [0.17, 0.34, 0.82], RGB_INK = [0.1, 0.12, 0.15], RGB_MUTED = [0.45, 0.5, 0.55];
+function pdfDim(pg, x1, y1, x2, y2, off, label, vertical, k){
+  // x,y in page mm; off in page mm
+  pg.color(RGB_MUTED); pg.width(0.2); pg.dash(false);
+  const s = Math.sign(off) || 1, t = 1.5;
+  if (vertical){
+    pg.poly([[x1 + s*1, y1], [x1 + off + s*2, y1]]); pg.poly([[x2 + s*1, y2], [x2 + off + s*2, y2]]);
+    const X = x1 + off; pg.poly([[X, y1], [X, y2]]); pg.poly([[X - t, y1 - t], [X + t, y1 + t]]); pg.poly([[X - t, y2 - t], [X + t, y2 + t]]);
+    pg.color(RGB_INK, true); pg.text(X + (off < 0 ? -1.2 : 3.2), (y1 + y2)/2, 2.6, label, { rot:true, align:'center' });
+  } else {
+    pg.poly([[x1, y1 + s*1], [x1, y1 + off + s*2]]); pg.poly([[x2, y2 + s*1], [x2, y2 + off + s*2]]);
+    const Y = y1 + off; pg.poly([[x1, Y], [x2, Y]]); pg.poly([[x1 - t, Y - t], [x1 + t, Y + t]]); pg.poly([[x2 - t, Y - t], [x2 + t, Y + t]]);
+    pg.color(RGB_INK, true); pg.text((x1 + x2)/2, Y + 1.2, 2.6, label, { align:'center' });
+  }
+}
+function paperSize(){ return $('printFmt').value === 'A3' ? [297, 420] : [210, 297]; }
+function header(pg, title, sub){
+  pg.color(RGB_INK, true); pg.text(12, pg.h - 12, 4.2, title);
+  pg.color(RGB_MUTED, true); pg.text(12, pg.h - 17.5, 2.8, sub);
+  pg.text(pg.w - 12, 8, 2.4, 'EKAYE Gabarits Vitrail - ' + new Date().toLocaleDateString('fr-FR'), { align:'right' });
+}
+function buildPrintPDF(){
+  const [PW, PH] = paperSize(); const pages = [];
+  const box = { x0:12, y0:14, x1:PW - 12, y1:PH - 24 }; // drawable area (mm)
+  if (S.view === 'sheets' && S.nest && S.nest.sheets.length){
+    S.nest.sheets.forEach((s, k) => {
+      const st = sheetStats(s), W = st.W, L = st.L;
+      const padL = 14, padR = 16, padT = 12, padB = 4;
+      const need = Math.min((box.x1 - box.x0 - padL - padR) / W, (box.y1 - box.y0 - padT - padB) / L);
+      const N = niceScale(need), sc = 1 / N;
+      const ox = box.x0 + padL + ((box.x1 - box.x0 - padL - padR) - W*sc) / 2, oy = box.y0 + padB + ((box.y1 - box.y0 - padT - padB) - L*sc) / 2;
+      const P = q => [ox + q[0]*sc, oy + q[1]*sc];
+      const pg = pdfPage(PW, PH);
+      header(pg, `Feuille ${k+1} / ${S.nest.sheets.length} - ${mmf(W)} x ${mmf(L)} mm`, `${S.fileName} - ${s.placements.length} pièces - remplissage ${Math.round(st.fillUsed*100)} % - reste ${mmf(W)} x ${mmf(st.rest)} mm (${m2f(st.restArea)} m²) - échelle 1:${N}`);
+      // sheet outline + used limit + remaining zone
+      pg.color(RGB_MUTED); pg.width(0.25); pg.dash(false); pg.rect(ox, oy, W*sc, L*sc);
+      const yU = oy + (L - st.used)*sc;
+      if (st.rest >= 1){
+        pg.color([0.85, 0.93, 0.92], true); pg.rect(ox, oy, W*sc, st.rest*sc, true);
+        pg.color(RGB_MUTED); pg.dash(true); pg.poly([[ox, yU], [ox + W*sc, yU]]); pg.dash(false);
+        if (st.rest*sc > 12){ pg.color(RGB_INK, true); pg.text(ox + W*sc/2, oy + st.rest*sc/2, 3.2, `Reste ${mmf(W)} x ${mmf(st.rest)} mm`, { align:'center' }); }
+      }
+      pg.color(RGB_MUTED, true); pg.text(ox + W*sc - 1, oy + L*sc - 3, 2, 'entrée de la machine', { align:'right' });
+      // pieces
+      for (const pl of s.placements){
+        const p = S.pieces[pl.id];
+        const xf = r => VC.xform(r, pl).map(q => P([W - q[0], L - q[1]]));
+        pg.color(RGB_CUT); pg.width(0.2); [p.outer, ...p.holes].forEach(r => pg.poly(xf(r), true));
+        pg.color(RGB_PEN); pg.width(0.15); S.ann[pl.id].paths.forEach(r => pg.poly(xf(r), false));
+      }
+      // cotes
+      pdfDim(pg, ox, oy + L*sc, ox + W*sc, oy + L*sc, 5, `${mmf(W)} mm`);
+      pdfDim(pg, ox, oy, ox, oy + L*sc, -6, `${mmf(L)} mm`, true);
+      pdfDim(pg, ox + W*sc, oy + L*sc, ox + W*sc, yU, 6, `${mmf(st.used)} mm utilisés`, true);
+      if (st.rest >= 30) pdfDim(pg, ox + W*sc, yU, ox + W*sc, oy, 6, `reste ${mmf(st.rest)} mm`, true);
+      pages.push(pg);
+    });
+  } else {
+    const b = panelBounds(), W = b.x1 - b.x0, H = b.y1 - b.y0;
+    const padL = 14, padT = 12;
+    const need = Math.min((box.x1 - box.x0 - padL - 4) / W, (box.y1 - box.y0 - padT - 4) / H);
+    const N = niceScale(need), sc = 1 / N;
+    const ox = box.x0 + padL + ((box.x1 - box.x0 - padL - 4) - W*sc) / 2, oy = box.y0 + 4 + ((box.y1 - box.y0 - padT - 4) - H*sc) / 2;
+    const P = q => [ox + (q[0] - b.x0)*sc, oy + (q[1] - b.y0)*sc];
+    const pg = pdfPage(PW, PH);
+    const nq = S.pieces.reduce((t, p) => t + (p.qty == null ? 1 : p.qty), 0);
+    header(pg, `Panneau - ${mmf(W)} x ${mmf(H)} mm`, `${S.fileName} - ${S.pieces.length} pièces${nq !== S.pieces.length ? ' (' + nq + ' gabarits)' : ''} - surface ${m2f(S.pieces.reduce((t,p) => t + p.area, 0))} m² - échelle 1:${N}`);
+    pg.color(RGB_INK); pg.width(0.25);
+    for (const p of S.pieces) [p.outer, ...p.holes].forEach(r => pg.poly(r.map(P), true));
+    pg.color(RGB_PEN); pg.width(0.15);
+    S.pieces.forEach((p, i) => S.ann[i].paths.forEach(r => pg.poly(r.map(P), false)));
+    pdfDim(pg, ox, oy + H*sc, ox + W*sc, oy + H*sc, 5, `${mmf(W)} mm`);
+    pdfDim(pg, ox, oy, ox, oy + H*sc, -6, `${mmf(H)} mm`, true);
+    pages.push(pg);
+  }
+  return pdfFromPages(pages);
+}
+const EMBEDDED = !!(window.claude && window.claude.use); // true inside the claude.ai artifact frame
+$('printBtn').onclick = () => {
+  if (!S.pieces.length) return;
+  const what = (S.view === 'sheets' && S.nest) ? 'feuilles' : 'panneau';
+  const name = `${baseName()}_impression-${what}_${$('printFmt').value}.pdf`;
+  const blob = new Blob([latin(buildPrintPDF())], { type:'application/pdf' });
+  if (EMBEDDED){ saveFile(name, blob); toast('PDF prêt : ouvrez-le puis lancez l\'impression (taille réelle / 100 %).'); return; }
+  // standalone: load the PDF in a hidden frame and open the browser print dialog directly
+  const url = URL.createObjectURL(blob);
+  const fr = document.createElement('iframe');
+  fr.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden';
+  fr.src = url; document.body.appendChild(fr);
+  let done = false;
+  const fallback = () => { if (done) return; done = true; const w = window.open(url, '_blank'); if (!w) saveFile(name, blob); toast('PDF ouvert : lancez l\'impression avec Ctrl+P (taille réelle / 100 %).'); };
+  fr.onload = () => { setTimeout(() => { try { fr.contentWindow.focus(); fr.contentWindow.print(); done = true; toast('Fenêtre d\'impression ouverte — choisissez « taille réelle / 100 % ».'); } catch (e) { fallback(); } }, 400); };
+  setTimeout(() => { if (!done) fallback(); }, 6000);
+  setTimeout(() => { fr.remove(); URL.revokeObjectURL(url); }, 120000);
+};
+$('expPdf').onclick = () => { if (!S.pieces.length) return; saveFile(baseName() + '_carton.pdf', new Blob([latin(buildPDF())], { type:'application/pdf' })); };
+function latin(s){ const u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i) & 0xFF; return u; }
+$('expZip').onclick = () => {
+  if (!S.pieces.length) return;
+  if (!S.nest || S.nestStale){ toast('Lancez d\'abord l\'imbrication (section Feuilles).'); $('runNest').focus(); return; }
+  const b = baseName(); const files = [];
+  S.nest.sheets.forEach((s, k) => {
+    const g = exportSheetGeometry(k), n = k + 1;
+    files.push({ name:`${b}_feuille-${n}.dxf`, data:VC.writeDXF([{ name:'DECOUPE', color:1, paths:g.cut }, { name:'STYLO', color:5, paths:g.pen }]) });
+    const reg = regMarks(g.W, g.used, S.nestOpts.margin);
+    files.push({ name:`calques-separes/${b}_feuille-${n}_1-stylo.dxf`, data:VC.writeDXF([{ name:'STYLO', color:5, paths:g.pen.concat(reg) }]) });
+    files.push({ name:`calques-separes/${b}_feuille-${n}_2-decoupe.dxf`, data:VC.writeDXF([{ name:'DECOUPE', color:1, paths:g.cut.concat(reg) }]) });
+    files.push({ name:`${b}_feuille-${n}.svg`, data:sheetSVG(g) });
+  });
+  const cartonPaths = [], cartonPen = [];
+  S.pieces.forEach((p, i) => { [p.outer, ...p.holes].forEach(r => cartonPaths.push({ pts:r, closed:true })); S.ann[i].paths.forEach(r => cartonPen.push({ pts:r, closed:false })); });
+  files.push({ name:`${b}_carton.dxf`, data:VC.writeDXF([{ name:'CONTOURS', color:7, paths:cartonPaths }, { name:'NUMEROS', color:5, paths:cartonPen }]) });
+  files.push({ name:`${b}_carton.pdf`, data:latin(buildPDF()) });
+  files.push({ name:`${b}_liste-pieces.csv`, data:buildCSV() });
+  files.push({ name:'LISEZMOI.txt', data:readme() });
+  saveFile(`${b}_gabarits.zip`, buildZip(files));
+};
+
+/* ---------- utils ---------- */
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c])); }
+const escA = esc;
+function m2(a){ return (a/1e6).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2}) + '\u00a0m²'; }
+function fmt(v){ return Math.round(v).toLocaleString('fr-FR'); }
+
+/* ---------- boot with the example panel ---------- */
+S.glasses = [
+  { code:'V1', name:'Bleu cobalt (exemple)', color:'#3E6FD8', grain:'none' },
+  { code:'V2', name:'Ambre martelé (exemple)', color:'#E0A526', grain:'0' },
+  { code:'V3', name:'Vert opalescent (exemple)', color:'#3FA36B', grain:'90' },
+  { code:'V4', name:'Blanc cathédrale (exemple)', color:'#B8C4CF', grain:'none' }
+];
+loadCurrent(false);
+(function demoAssign(){
+  // medallion petals V1, centre V2, bands alternate V3 / V4
+  let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity; for (const p of S.pieces){ x0=Math.min(x0,p.bb.x0); x1=Math.max(x1,p.bb.x1); y0=Math.min(y0,p.bb.y0); y1=Math.max(y1,p.bb.y1); }
+  const cx = (x0+x1)/2, cy = (y0+y1)/2;
+  for (const p of S.pieces){
+    const d = Math.hypot(p.label[0]-cx, p.label[1]-cy);
+    if (d < 20) p.glass = 'V2'; else if (d < 150) p.glass = 'V1';
+    else p.glass = (Math.abs(p.label[1]-cy) > 330) ? 'V3' : 'V4';
+  }
+  refreshAnnotations();
+})();
+renderAll();
+requestAnimationFrame(fitView);
+})();
+</script>
