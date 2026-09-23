@@ -1792,19 +1792,37 @@ const PT = 72/25.4;
 const NICE = [1, 2, 2.5, 5, 10, 15, 20, 25, 30, 40, 50, 75, 100];
 function niceScale(need){ for (const n of NICE) if (1/n <= need) return n; return Math.ceil(1/need); }
 function pdfPage(wmm, hmm){
-  const pg = { w:wmm, h:hmm, c:'1 J 1 j\n' };
-  pg.color = (rgb, fill) => { pg.c += rgb.map(v => v.toFixed(3)).join(' ') + (fill ? ' rg\n' : ' RG\n'); };
-  pg.width = mm => { pg.c += (mm*PT).toFixed(3) + ' w\n'; };
-  pg.dash = on => { pg.c += on ? `[${(3*PT).toFixed(2)} ${(2*PT).toFixed(2)}] 0 d\n` : '[] 0 d\n'; };
-  pg.poly = (pts, closed) => { if (pts.length < 2) return; pg.c += pts.map((q,i) => (q[0]*PT).toFixed(2) + ' ' + (q[1]*PT).toFixed(2) + (i ? ' l' : ' m')).join('\n') + (closed ? '\nh S\n' : '\nS\n'); };
-  pg.rect = (x, y, w, h, fill) => { pg.c += `${(x*PT).toFixed(2)} ${(y*PT).toFixed(2)} ${(w*PT).toFixed(2)} ${(h*PT).toFixed(2)} re ${fill ? 'f' : 'S'}\n`; };
+  // Each drawing call writes both the PDF content stream (pg.c) and an SVG in mm (pg.s, y flipped):
+  // the PDF is what gets downloaded, the SVG is what gets printed (browsers print HTML reliably, a PDF in a frame not always).
+  const pg = { w:wmm, h:hmm, c:'1 J 1 j\n', s:'', st:{ sc:'#000', fc:'#000', lw:0.2, da:'' } };
+  const col = rgb => 'rgb(' + rgb.map(v => Math.round(v*255)).join(',') + ')';
+  const Y = y => (hmm - y).toFixed(3);
+  pg.color = (rgb, fill) => { pg.c += rgb.map(v => v.toFixed(3)).join(' ') + (fill ? ' rg\n' : ' RG\n'); pg.st[fill ? 'fc' : 'sc'] = col(rgb); };
+  pg.width = mm => { pg.c += (mm*PT).toFixed(3) + ' w\n'; pg.st.lw = mm; };
+  pg.dash = on => { pg.c += on ? `[${(3*PT).toFixed(2)} ${(2*PT).toFixed(2)}] 0 d\n` : '[] 0 d\n'; pg.st.da = on ? '3 2' : ''; };
+  const stroke = () => `fill="none" stroke="${pg.st.sc}" stroke-width="${pg.st.lw}"${pg.st.da ? ` stroke-dasharray="${pg.st.da}"` : ''}`;
+  pg.poly = (pts, closed) => { if (pts.length < 2) return; pg.c += pts.map((q,i) => (q[0]*PT).toFixed(2) + ' ' + (q[1]*PT).toFixed(2) + (i ? ' l' : ' m')).join('\n') + (closed ? '\nh S\n' : '\nS\n');
+    pg.s += `<path d="M${pts.map(q => q[0].toFixed(3) + ' ' + Y(q[1])).join('L')}${closed ? 'Z' : ''}" ${stroke()}/>`; };
+  pg.rect = (x, y, w, h, fill) => { pg.c += `${(x*PT).toFixed(2)} ${(y*PT).toFixed(2)} ${(w*PT).toFixed(2)} ${(h*PT).toFixed(2)} re ${fill ? 'f' : 'S'}\n`;
+    pg.s += `<rect x="${x.toFixed(3)}" y="${Y(y + h)}" width="${w.toFixed(3)}" height="${h.toFixed(3)}" ${fill ? `fill="${pg.st.fc}"` : stroke()}/>`; };
   pg.text = (x, y, size, s, opt) => {
     opt = opt || {}; const pts = size * PT; const w = s.length * 0.52 * pts;
     const dx = opt.align === 'center' ? -w/2 : opt.align === 'right' ? -w : 0;
     if (opt.rot){ pg.c += `BT /F1 ${pts.toFixed(2)} Tf 0 1 -1 0 ${(x*PT).toFixed(2)} ${(y*PT + dx).toFixed(2)} Tm (${pdfStr(s)}) Tj ET\n`; }
     else pg.c += `BT /F1 ${pts.toFixed(2)} Tf ${(x*PT + dx).toFixed(2)} ${(y*PT).toFixed(2)} Td (${pdfStr(s)}) Tj ET\n`;
+    const anchor = opt.align === 'center' ? 'middle' : opt.align === 'right' ? 'end' : 'start';
+    pg.s += `<text transform="translate(${x.toFixed(3)} ${Y(y)})${opt.rot ? ' rotate(-90)' : ''}" font-size="${size}" text-anchor="${anchor}" fill="${pg.st.fc}">${esc(s)}</text>`;
   };
   return pg;
+}
+function printHTML(pages){
+  const PW = pages[0].w, PH = pages[0].h;
+  return '<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>EKAYE Gabarits Vitrail</title><style>'
+    + `@page{size:${PW}mm ${PH}mm;margin:0}html,body{margin:0;padding:0}`
+    + `svg{display:block;width:${PW}mm;height:${PH}mm;break-after:page;font-family:Helvetica,Arial,sans-serif}svg:last-child{break-after:auto}`
+    + '</style></head><body>'
+    + pages.map(pg => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${pg.w} ${pg.h}" stroke-linecap="round" stroke-linejoin="round">${pg.s}</svg>`).join('')
+    + '</body></html>';
 }
 function pdfFromPages(pages){
   const objs = ['<< /Type /Catalog /Pages 2 0 R >>', null, '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>'];
@@ -1843,7 +1861,7 @@ function header(pg, title, sub){
   pg.color(RGB_MUTED, true); pg.text(12, pg.h - 17.5, 2.8, sub);
   pg.text(pg.w - 12, 8, 2.4, 'EKAYE Gabarits Vitrail - ' + new Date().toLocaleDateString('fr-FR'), { align:'right' });
 }
-function buildPrintPDF(){
+function buildPrintPages(){
   const [PW, PH] = paperSize(); const pages = [];
   const box = { x0:12, y0:14, x1:PW - 12, y1:PH - 24 }; // drawable area (mm)
   if (S.view === 'sheets' && S.nest && S.nest.sheets.length){
@@ -1897,8 +1915,9 @@ function buildPrintPDF(){
     pdfDim(pg, ox, oy, ox, oy + H*sc, -6, `${mmf(H)} mm`, true);
     pages.push(pg);
   }
-  return pdfFromPages(pages);
+  return pages;
 }
+function buildPrintPDF(){ return pdfFromPages(buildPrintPages()); }
 const EMBEDDED = !!(window.claude && window.claude.use); // true inside the claude.ai artifact frame
 $('printBtn').onclick = () => {
   if (!S.pieces.length) return;
@@ -1906,16 +1925,17 @@ $('printBtn').onclick = () => {
   const name = `${baseName()}_impression-${what}_${$('printFmt').value}.pdf`;
   const blob = new Blob([latin(buildPrintPDF())], { type:'application/pdf' });
   if (EMBEDDED){ saveFile(name, blob); toast('PDF prêt : ouvrez-le puis lancez l\'impression (taille réelle / 100 %).'); return; }
-  // standalone: load the PDF in a hidden frame and open the browser print dialog directly
-  const url = URL.createObjectURL(blob);
+  // standalone: print an HTML page of SVG drawings (same geometry as the PDF) from a hidden same-origin frame.
+  // A PDF loaded in a frame is not reliably printable: Chrome/Edge may display or download it instead.
   const fr = document.createElement('iframe');
-  fr.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden';
-  fr.src = url; document.body.appendChild(fr);
+  fr.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0';
   let done = false;
-  const fallback = () => { if (done) return; done = true; const w = window.open(url, '_blank'); if (!w) saveFile(name, blob); toast('PDF ouvert : lancez l\'impression avec Ctrl+P (taille réelle / 100 %).'); };
-  fr.onload = () => { setTimeout(() => { try { fr.contentWindow.focus(); fr.contentWindow.print(); done = true; toast('Fenêtre d\'impression ouverte — choisissez « taille réelle / 100 % ».'); } catch (e) { fallback(); } }, 400); };
+  const fallback = () => { if (done) return; done = true; fr.remove(); saveFile(name, blob); toast('Impression directe impossible : PDF enregistré, imprimez-le en taille réelle / 100 %.'); };
+  fr.onload = () => { if (done) return; setTimeout(() => { try { fr.contentWindow.focus(); fr.contentWindow.print(); done = true; toast('Fenêtre d\'impression ouverte — choisissez « taille réelle / 100 % », marges « aucune ».'); } catch (e) { fallback(); } }, 200); };
+  fr.srcdoc = printHTML(buildPrintPages());
+  document.body.appendChild(fr);
   setTimeout(() => { if (!done) fallback(); }, 6000);
-  setTimeout(() => { fr.remove(); URL.revokeObjectURL(url); }, 120000);
+  setTimeout(() => fr.remove(), 120000);
 };
 $('expPdf').onclick = () => { if (!S.pieces.length) return; saveFile(baseName() + '_carton.pdf', new Blob([latin(buildPDF())], { type:'application/pdf' })); };
 function latin(s){ const u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i) & 0xFF; return u; }
