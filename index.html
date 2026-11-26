@@ -52,6 +52,7 @@ header.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .brand svg{flex:none}
 .brand h1{font:600 20px/1.1 var(--cond);letter-spacing:.01em;margin:0}
 .brand p{margin:0;color:var(--muted);font-size:12.5px}
+.brand p.version{font-size:11px;opacity:.8;margin-top:2px;white-space:nowrap}
 /* Retour au portail : même emblème, même badge que le bandeau du Portail EKAYE. */
 .portail{display:inline-flex;align-items:center;gap:4px;color:var(--muted);text-decoration:none;border-radius:9px;padding:2px 2px 2px 0}
 .portail:hover{color:var(--ink)}
@@ -153,7 +154,11 @@ kbd{font:11px var(--mono);border:1px solid var(--line);border-bottom-width:2px;b
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
         <span class="marque" aria-hidden="true"><svg viewBox="0 0 57 186" width="9" height="28"><path fill="#c9882a" d="M0.0 0.0 L13.0 0.0 L13.0 36.0 L0.0 36.0 Z M22.0 0.0 L35.0 0.0 L35.0 36.0 L22.0 36.0 Z M44.0 0.0 L57.0 0.0 L57.0 36.0 L44.0 36.0 Z M0.0 150.0 L13.0 150.0 L13.0 186.0 L0.0 186.0 Z M22.0 150.0 L35.0 150.0 L35.0 186.0 L22.0 186.0 Z M44.0 150.0 L57.0 150.0 L57.0 186.0 L44.0 186.0 Z M14.22 47.0 L57.0 47.0 L57.0 80.77 Z M0.0 48.96 L16.75 61.94 L0.0 81.57 Z M24.0 69.09 L2.14 94.73 L24.0 120.62 Z M33.0 74.89 L56.43 93.38 L33.0 120.46 Z M0.0 108.01 L26.35 139.0 L0.0 139.0 Z M57.0 108.28 L57.0 139.0 L30.75 139.0 Z"/></svg></span>
       </a>
-      <div><h1>EKAYE Gabarits Vitrail</h1><p>DXF Fusion 360 → gabarits numérotés, imbriqués, prêts pour la Cameo</p></div>
+      <div><h1>EKAYE Gabarits Vitrail</h1><p>DXF Fusion 360 → gabarits numérotés, imbriqués, prêts pour la Cameo</p>
+        <!-- Version de la page et date de sa mise en ligne (26/11), comme les autres outils du
+             portail : À CHANGER à chaque publication (AAAA.MM.JJ, suffixe -2, -3… le même jour ;
+             date = heure du poste). Pas de script serveur ici : tout tourne dans la page. -->
+        <p class="version">Page v2026.11.26 — 26/11/2026 à 16h57</p></div>
     </div>
     <span class="filechip" id="fileChip">exemple.dxf</span>
     <label class="btn primary" for="dxfInput">Ouvrir un DXF…</label>
